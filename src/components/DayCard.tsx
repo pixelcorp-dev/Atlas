@@ -27,6 +27,7 @@ export default function DayCard({
   return (
     <article
       className={`day${crunch ? ' day--crunch' : ''}`}
+      data-day={weather.weekday}
       aria-label={`${weekday} ${formatDateShort(weather.date)}`}
     >
       <header className="day__top">

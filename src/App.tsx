@@ -126,6 +126,7 @@ export default function App() {
             frontier={result.frontier}
             best={result.best}
             plan={plan}
+            maxAllowedTime={result.maxAllowedTime}
             onAdopt={setAdopted}
           />
         </div>

@@ -1,4 +1,8 @@
+import { useEffect, useState } from 'react';
+import CountUp from './CountUp';
+import EmissionsCompare from './EmissionsCompare';
 import SplitFlapText from './SplitFlapText';
+import WeekTape from './WeekTape';
 import { formatCurrency, formatDuration, formatKg, formatSignedMinutes } from '../lib/format';
 import { summarizeSavings, type BaselineTotals } from '../lib/summary';
 import type { FrontierPoint, SolveResult } from '../lib/solver';
@@ -27,6 +31,21 @@ const SCENARIOS: { value: Scenario; label: string }[] = [
   { value: 'heat', label: '🔥 Heatwave' },
 ];
 
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
+
+function usePrefersReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia(REDUCED_MOTION).matches,
+  );
+  useEffect(() => {
+    const query = window.matchMedia(REDUCED_MOTION);
+    const onChange = () => setReduced(query.matches);
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, []);
+  return reduced;
+}
+
 function boardTime(min: number): string {
   const total = Math.max(0, Math.round(min));
   const h = Math.floor(total / 60);
@@ -50,6 +69,8 @@ export default function SummaryPanel({
   onScenarioChange,
 }: Props) {
   const savings = plan ? summarizeSavings(plan, baseline) : null;
+  const reducedMotion = usePrefersReducedMotion();
+  const countDuration = reducedMotion ? 0 : 0.7;
 
   return (
     <section className="summary" aria-labelledby="summary-heading">
@@ -65,13 +86,13 @@ export default function SummaryPanel({
             <SplitFlapText
               text={boardTime(plan.timeMin)}
               charset="alphanumeric"
-              tileColor="#1d2720"
-              textColor="#f4f1ea"
-              fontSize="clamp(26px, 4.4vw, 42px)"
+              tileColor="#111111"
+              textColor="#ffd23f"
+              fontSize="clamp(26px, 5vw, 44px)"
               gap="0.09em"
-              tileRadius={4}
-              glare={0.28}
-              depth={0.55}
+              tileRadius={2}
+              glare={0.12}
+              depth={0.4}
               flipDuration={0.11}
               stagger={0.045}
               intro={false}
@@ -85,6 +106,8 @@ export default function SummaryPanel({
             {formatKg(plan.co2Kg)}
           </p>
 
+          <WeekTape modes={plan.modes} />
+
           {adopted && (
             <div className="adopted" role="status">
               <span>Adopted from frontier</span>
@@ -97,14 +120,30 @@ export default function SummaryPanel({
           <div className="savings" aria-label="Savings against solo cab every day">
             <div className="saving saving--lead" aria-label={`CO2 cut ${savings.co2CutPct}%`}>
               <span className="saving__label">CO2 cut</span>
-              <strong className="saving__value">{savings.co2CutPct}%</strong>
+              <strong className="saving__value">
+                <CountUp
+                  to={savings.co2CutPct}
+                  suffix="%"
+                  duration={countDuration}
+                  trigger="load"
+                />
+              </strong>
             </div>
             <div
               className="saving"
               aria-label={`Money saved ${formatCurrency(savings.costSaved)} per week`}
             >
               <span className="saving__label">Money saved</span>
-              <strong className="saving__value">{formatCurrency(savings.costSaved)}/wk</strong>
+              <strong className="saving__value">
+                <CountUp
+                  to={Math.round(savings.costSaved)}
+                  prefix="₹"
+                  separator=","
+                  suffix="/wk"
+                  duration={countDuration}
+                  trigger="load"
+                />
+              </strong>
             </div>
             <div
               className="saving"
@@ -112,10 +151,18 @@ export default function SummaryPanel({
             >
               <span className="saving__label">Time vs cab</span>
               <strong className="saving__value">
-                {formatSignedMinutes(savings.timeDeltaPerDay)}/day
+                <CountUp
+                  to={Math.abs(Math.round(savings.timeDeltaPerDay))}
+                  prefix={savings.timeDeltaPerDay >= 0 ? '+' : '−'}
+                  suffix=" min/day"
+                  duration={countDuration}
+                  trigger="load"
+                />
               </strong>
             </div>
           </div>
+
+          <EmissionsCompare planCo2Kg={plan.co2Kg} baselineCo2Kg={baseline.co2Kg} />
         </>
       ) : (
         <div className="warning-box" role="alert">

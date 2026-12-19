@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { formatCurrency, formatDuration, formatKg } from '../lib/format';
 import { MODE_BY_ID } from '../lib/modes';
 import type { FrontierPoint } from '../lib/solver';
@@ -7,10 +7,10 @@ interface Props {
   frontier: FrontierPoint[];
   best: FrontierPoint | null;
   plan: FrontierPoint | null;
+  maxAllowedTime?: number | null;
   onAdopt(point: FrontierPoint): void;
 }
 
-const COMPACT_QUERY = '(max-width: 600px)';
 const LOW_COST = [14, 107, 69];
 const HIGH_COST = [217, 119, 6];
 
@@ -32,29 +32,40 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }
 
-function useCompactChart(): boolean {
-  const [compact, setCompact] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia(COMPACT_QUERY).matches,
-  );
+/** Measures the chart wrapper so the viewBox always matches real pixels and text stays legible on any screen. */
+function useChartWidth() {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [width, setWidth] = useState(640);
+
   useEffect(() => {
-    const query = window.matchMedia(COMPACT_QUERY);
-    const onChange = () => setCompact(query.matches);
-    query.addEventListener('change', onChange);
-    return () => query.removeEventListener('change', onChange);
+    const node = ref.current;
+    if (!node) return;
+    const observer = new ResizeObserver((entries) => {
+      const next = entries[0]?.contentRect.width;
+      if (next && next > 0) setWidth(Math.round(next));
+    });
+    observer.observe(node);
+    setWidth(Math.round(node.getBoundingClientRect().width) || 640);
+    return () => observer.disconnect();
   }, []);
-  return compact;
+
+  return { ref, width };
 }
 
-export default function ParetoChart({ frontier, best, plan, onAdopt }: Props) {
+export default function ParetoChart({ frontier, best, plan, maxAllowedTime, onAdopt }: Props) {
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
-  const compact = useCompactChart();
-  const VIEW_W = compact ? 380 : 640;
-  const VIEW_H = compact ? 300 : 320;
-  const PAD = compact
-    ? { left: 42, right: 14, top: 22, bottom: 46 }
-    : { left: 56, right: 20, top: 20, bottom: 48 };
-  const INNER_W = VIEW_W - PAD.left - PAD.right;
-  const INNER_H = VIEW_H - PAD.top - PAD.bottom;
+  const { ref: wrapRef, width } = useChartWidth();
+
+  const W = Math.max(260, width);
+  const H = W < 430 ? 286 : W < 580 ? 312 : 340;
+  const PAD = {
+    left: W < 430 ? 40 : 54,
+    right: W < 430 ? 12 : 20,
+    top: 24,
+    bottom: 46,
+  };
+  const INNER_W = W - PAD.left - PAD.right;
+  const INNER_H = H - PAD.top - PAD.bottom;
   const INSET = 10;
 
   const times = frontier.map((p) => p.timeMin);
@@ -62,15 +73,18 @@ export default function ParetoChart({ frontier, best, plan, onAdopt }: Props) {
   const costs = frontier.map((p) => p.cost);
   const minT = frontier.length ? Math.min(...times) : 0;
   const maxT = frontier.length ? Math.max(...times) : 1;
+  const cap =
+    maxAllowedTime != null && maxAllowedTime > maxT ? maxAllowedTime : maxT;
+  const showCap = frontier.length > 0 && cap > maxT + 1e-9;
   const minC = frontier.length ? Math.min(...co2s) : 0;
   const maxC = frontier.length ? Math.max(...co2s) : 1;
   const minCost = frontier.length ? Math.min(...costs) : 0;
   const maxCost = frontier.length ? Math.max(...costs) : 1;
-  const spanT = maxT - minT || 1;
+  const spanT = cap - minT || 1;
   const spanC = maxC - minC || 1;
 
   const xOf = (t: number) =>
-    maxT === minT
+    cap === minT
       ? PAD.left + INNER_W / 2
       : PAD.left + INSET + ((t - minT) / spanT) * (INNER_W - INSET * 2);
   const yOf = (c: number) =>
@@ -81,7 +95,7 @@ export default function ParetoChart({ frontier, best, plan, onAdopt }: Props) {
     costColor(maxCost === minCost ? 0 : (cost - minCost) / (maxCost - minCost));
 
   const xTicks = [0, 1, 2, 3].map((k) => {
-    const value = maxT === minT ? minT : minT + (spanT * k) / 3;
+    const value = cap === minT ? minT : minT + (spanT * k) / 3;
     return { value, x: xOf(value) };
   });
   const yTicks = [0, 1, 2, 3].map((k) => {
@@ -110,186 +124,239 @@ export default function ParetoChart({ frontier, best, plan, onAdopt }: Props) {
       ) : (
         <>
           <div className="chart__frame">
-            <svg
-              className="chart__svg"
-              viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-              role="group"
-              aria-label="Pareto frontier chart of weekly time and carbon"
-            >
-              {xTicks.map((tick, i) => (
-                <g key={`x-${i}`}>
-                  <line
-                    x1={tick.x}
-                    y1={PAD.top}
-                    x2={tick.x}
-                    y2={PAD.top + INNER_H}
-                    stroke="var(--line)"
-                    strokeWidth={1}
-                  />
-                  <text
-                    x={tick.x}
-                    y={PAD.top + INNER_H + 18}
-                    textAnchor="middle"
-                    className="chart__tick"
-                  >
-                    {Math.round(tick.value)} min
-                  </text>
-                </g>
-              ))}
-
-              {yTicks.map((tick, i) => (
-                <g key={`y-${i}`}>
-                  <line
-                    x1={PAD.left}
-                    y1={tick.y}
-                    x2={PAD.left + INNER_W}
-                    y2={tick.y}
-                    stroke="var(--line)"
-                    strokeWidth={1}
-                  />
-                  <text
-                    x={PAD.left - 8}
-                    y={tick.y + 4}
-                    textAnchor="end"
-                    className="chart__tick"
-                  >
-                    {tick.value.toFixed(1)}
-                  </text>
-                </g>
-              ))}
-
-              <line
-                x1={PAD.left}
-                y1={PAD.top + INNER_H}
-                x2={PAD.left + INNER_W}
-                y2={PAD.top + INNER_H}
-                stroke="var(--line-strong)"
-                strokeWidth={1}
-              />
-              <line
-                x1={PAD.left}
-                y1={PAD.top}
-                x2={PAD.left}
-                y2={PAD.top + INNER_H}
-                stroke="var(--line-strong)"
-                strokeWidth={1}
-              />
-
-              <text x={PAD.left} y={13} textAnchor="start" className="chart__axis-title">
-                Weekly CO₂ (kg)
-              </text>
-              <text
-                x={PAD.left + INNER_W / 2}
-                y={VIEW_H - 8}
-                textAnchor="middle"
-                className="chart__axis-title"
+            <div className="chart__svg-wrap" ref={wrapRef}>
+              <svg
+                className="chart__svg"
+                viewBox={`0 0 ${W} ${H}`}
+                role="group"
+                aria-label="Pareto frontier chart of weekly time and carbon"
               >
-                Weekly time (min)
-              </text>
-
-              {frontier.map((point, i) => {
-                const x = xOf(point.timeMin);
-                const y = yOf(point.co2Kg);
-                const isBest = best ? samePoint(point, best) : false;
-                const isPlan = plan ? samePoint(point, plan) : false;
-                return (
-                  <g
-                    key={`${point.timeMin}-${point.cost}-${point.co2Kg}-${i}`}
-                    className={`pareto-dot${isBest ? ' pareto-dot--best' : ''}`}
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`Adopt plan: ${formatDuration(point.timeMin)}, ${formatCurrency(point.cost)}, ${formatKg(point.co2Kg)} CO₂`}
-                    aria-pressed={isPlan}
-                    onClick={() => onAdopt(point)}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        onAdopt(point);
-                      }
-                    }}
-                    onMouseEnter={() => setHoverIndex(i)}
-                    onMouseLeave={() => setHoverIndex(null)}
-                    onFocus={() => setHoverIndex(i)}
-                    onBlur={() => setHoverIndex(null)}
-                  >
-                    <circle cx={x} cy={y} r={compact ? 18 : 16} fill="transparent" />
-                    <circle
-                      className="pareto-dot__halo"
-                      cx={x}
-                      cy={y}
-                      r={isPlan ? 13 : 11}
-                      fill="none"
-                      stroke="transparent"
-                      strokeWidth={1.5}
+                {xTicks.map((tick, i) => (
+                  <g key={`x-${i}`}>
+                    <line
+                      x1={tick.x}
+                      y1={PAD.top}
+                      x2={tick.x}
+                      y2={PAD.top + INNER_H}
+                      stroke="var(--grid)"
+                      strokeWidth={1}
                     />
-                    {isBest && (
-                      <circle cx={x} cy={y} r={10} fill="none" stroke="var(--green)" strokeWidth={1.5} />
-                    )}
-                    {isPlan && !isBest && (
-                      <circle cx={x} cy={y} r={11} fill="none" stroke="var(--ink)" strokeWidth={1.5} />
-                    )}
-                    {isPlan && isBest && (
-                      <circle cx={x} cy={y} r={14} fill="none" stroke="var(--ink)" strokeWidth={1.2} />
-                    )}
-                    <circle
-                      className="pareto-dot__core"
-                      cx={x}
-                      cy={y}
-                      r={isBest ? 6.5 : 5}
-                      fill={colorOf(point.cost)}
-                      stroke="var(--surface)"
-                      strokeWidth={1.2}
-                    />
+                    <text
+                      x={tick.x}
+                      y={PAD.top + INNER_H + 17}
+                      textAnchor="middle"
+                      className="chart__tick"
+                    >
+                      {Math.round(tick.value)} min
+                    </text>
                   </g>
-                );
-              })}
+                ))}
 
-              {bestPoint && (
-                <text
-                  x={clamp(xOf(bestPoint.timeMin), PAD.left + 18, VIEW_W - PAD.right - 18)}
-                  y={clamp(yOf(bestPoint.co2Kg) - 17, PAD.top + 11, VIEW_H)}
-                  textAnchor="middle"
-                  className="chart__best-label"
-                >
-                  Best
+                {yTicks.map((tick, i) => (
+                  <g key={`y-${i}`}>
+                    <line
+                      x1={PAD.left}
+                      y1={tick.y}
+                      x2={PAD.left + INNER_W}
+                      y2={tick.y}
+                      stroke="var(--grid)"
+                      strokeWidth={1}
+                    />
+                    <text
+                      x={PAD.left - 8}
+                      y={tick.y + 4}
+                      textAnchor="end"
+                      className="chart__tick"
+                    >
+                      {tick.value.toFixed(1)}
+                    </text>
+                  </g>
+                ))}
+
+                <line
+                  x1={PAD.left}
+                  y1={PAD.top + INNER_H}
+                  x2={PAD.left + INNER_W}
+                  y2={PAD.top + INNER_H}
+                  stroke="var(--ink)"
+                  strokeWidth={1}
+                />
+                <line
+                  x1={PAD.left}
+                  y1={PAD.top}
+                  x2={PAD.left}
+                  y2={PAD.top + INNER_H}
+                  stroke="var(--ink)"
+                  strokeWidth={1}
+                />
+
+                <text x={PAD.left} y={14} textAnchor="start" className="chart__axis-title">
+                  Weekly CO₂ (kg)
                 </text>
-              )}
+                <text
+                  x={PAD.left + INNER_W / 2}
+                  y={H - 7}
+                  textAnchor="middle"
+                  className="chart__axis-title"
+                >
+                  Weekly time (min)
+                </text>
 
-              {hoverPoint && (
-                <g pointerEvents="none">
-                  {(() => {
-                    const px = xOf(hoverPoint.timeMin);
-                    const py = yOf(hoverPoint.co2Kg);
-                    const boxW = compact ? 176 : 196;
-                    const boxH = 62;
-                    const tx = clamp(px - boxW / 2, PAD.left, VIEW_W - PAD.right - boxW);
-                    const ty = py - boxH - 18 < 4 ? py + 20 : py - boxH - 18;
-                    return (
-                      <>
-                        <rect
-                          x={tx}
-                          y={ty}
-                          width={boxW}
-                          height={boxH}
-                          rx={2}
-                          fill="var(--ink)"
+                {showCap && (
+                  <g>
+                    <line
+                      x1={xOf(cap)}
+                      y1={PAD.top}
+                      x2={xOf(cap)}
+                      y2={PAD.top + INNER_H}
+                      stroke="var(--green)"
+                      strokeWidth={1}
+                      strokeDasharray="4 4"
+                      opacity={0.6}
+                    />
+                    <text
+                      x={xOf(cap) - 5}
+                      y={PAD.top - 8}
+                      textAnchor="end"
+                      className="chart__cap-label"
+                    >
+                      Time cap {Math.round(cap)}
+                    </text>
+                  </g>
+                )}
+
+                {frontier.map((point, i) => {
+                  const x = xOf(point.timeMin);
+                  const y = yOf(point.co2Kg);
+                  const isBest = best ? samePoint(point, best) : false;
+                  const isPlan = plan ? samePoint(point, plan) : false;
+                  return (
+                    <g
+                      key={`${point.timeMin}-${point.cost}-${point.co2Kg}-${i}`}
+                      className={`pareto-dot${isBest ? ' pareto-dot--best' : ''}`}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Adopt plan: ${formatDuration(point.timeMin)}, ${formatCurrency(point.cost)}, ${formatKg(point.co2Kg)} CO₂`}
+                      aria-pressed={isPlan}
+                      onClick={() => onAdopt(point)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault();
+                          onAdopt(point);
+                        }
+                      }}
+                      onMouseEnter={() => setHoverIndex(i)}
+                      onMouseLeave={() => setHoverIndex(null)}
+                      onFocus={() => setHoverIndex(i)}
+                      onBlur={() => setHoverIndex(null)}
+                    >
+                      <circle cx={x} cy={y} r={16} fill="transparent" />
+                      <circle
+                        className="pareto-dot__halo"
+                        cx={x}
+                        cy={y}
+                        r={isPlan ? 13 : 11}
+                        fill="none"
+                        stroke="transparent"
+                        strokeWidth={1.5}
+                      />
+                      {isBest && (
+                        <circle
+                          cx={x}
+                          cy={y}
+                          r={10}
+                          fill="none"
+                          stroke="var(--green)"
+                          strokeWidth={1.5}
                         />
-                        <text x={tx + 10} y={ty + 19} className="chart__tip-main">
-                          {formatDuration(hoverPoint.timeMin)} · {formatCurrency(hoverPoint.cost)}
-                        </text>
-                        <text x={tx + 10} y={ty + 35} className="chart__tip-sub">
-                          {formatKg(hoverPoint.co2Kg)} CO₂ ·{' '}
-                          {hoverPoint.modes.map((m) => MODE_BY_ID[m].icon).join(' ')}
-                        </text>
-                        <text x={tx + 10} y={ty + 51} className="chart__tip-sub">
-                          Click to adopt
-                        </text>
-                      </>
-                    );
-                  })()}
-                </g>
-              )}
-            </svg>
+                      )}
+                      {isPlan && !isBest && (
+                        <circle
+                          cx={x}
+                          cy={y}
+                          r={11}
+                          fill="none"
+                          stroke="var(--ink)"
+                          strokeWidth={1.5}
+                        />
+                      )}
+                      {isPlan && isBest && (
+                        <circle
+                          cx={x}
+                          cy={y}
+                          r={14}
+                          fill="none"
+                          stroke="var(--ink)"
+                          strokeWidth={1.2}
+                        />
+                      )}
+                      <circle
+                        className="pareto-dot__core"
+                        cx={x}
+                        cy={y}
+                        r={isBest ? 6.5 : 5}
+                        fill={colorOf(point.cost)}
+                        stroke="var(--ink)"
+                        strokeWidth={1.5}
+                      />
+                    </g>
+                  );
+                })}
+
+                {bestPoint && (() => {
+                  const bx = xOf(bestPoint.timeMin);
+                  const by = yOf(bestPoint.co2Kg);
+                  const anchor =
+                    bx > W - PAD.right - 34 ? 'end' : bx < PAD.left + 34 ? 'start' : 'middle';
+                  const lx = clamp(bx, PAD.left + 16, W - PAD.right - 16);
+                  const ly =
+                    by - 17 < PAD.top + 2 ? Math.min(by + 24, H - 12) : by - 17;
+                  return (
+                    <text x={lx} y={ly} textAnchor={anchor} className="chart__best-label">
+                      Best
+                    </text>
+                  );
+                })()}
+
+                {hoverPoint && (
+                  <g pointerEvents="none">
+                    {(() => {
+                      const px = xOf(hoverPoint.timeMin);
+                      const py = yOf(hoverPoint.co2Kg);
+                      const boxW = W < 430 ? 170 : 196;
+                      const boxH = 62;
+                      const tx = clamp(px - boxW / 2, 4, Math.max(4, W - boxW - 4));
+                      const ty =
+                        py - boxH - 18 < 4
+                          ? Math.min(py + 20, H - boxH - 4)
+                          : py - boxH - 18;
+                      return (
+                        <>
+                          <rect
+                            x={tx}
+                            y={ty}
+                            width={boxW}
+                            height={boxH}
+                            rx={2}
+                            fill="var(--ink)"
+                          />
+                          <text x={tx + 10} y={ty + 19} className="chart__tip-main">
+                            {formatDuration(hoverPoint.timeMin)} · {formatCurrency(hoverPoint.cost)}
+                          </text>
+                          <text x={tx + 10} y={ty + 35} className="chart__tip-sub">
+                            {formatKg(hoverPoint.co2Kg)} CO₂ ·{' '}
+                            {hoverPoint.modes.map((m) => MODE_BY_ID[m].icon).join(' ')}
+                          </text>
+                          <text x={tx + 10} y={ty + 51} className="chart__tip-sub">
+                            Click to adopt
+                          </text>
+                        </>
+                      );
+                    })()}
+                  </g>
+                )}
+              </svg>
+            </div>
           </div>
 
           <div className="chart__legend" aria-hidden="true">
@@ -305,6 +372,12 @@ export default function ParetoChart({ frontier, best, plan, onAdopt }: Props) {
               <i className="legend-swatch legend-swatch--ring" />
               Best
             </span>
+            {showCap && (
+              <span className="legend-item">
+                <i className="legend-swatch legend-swatch--cap" />
+                Time cap
+              </span>
+            )}
           </div>
         </>
       )}
