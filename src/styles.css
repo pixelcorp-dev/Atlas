@@ -1596,12 +1596,17 @@ input[type='range']:focus-visible {
   .city-search { flex-basis: 100%; max-width: none; }
   .weather-status { width: 100%; justify-content: space-between; }
   .summary { max-width: none; }
-  .timetable { grid-template-columns: 1fr; }
-  .day { display: flex; flex-direction: column; gap: 10px; padding: 14px 12px; margin-bottom: 14px; border: 3px solid var(--ink); border-radius: var(--radius); background: var(--surface); }
+  .timetable { grid-template-columns: 1fr; border: 0; box-shadow: none; background: transparent; overflow: visible; }
+  .day { display: flex; flex-direction: column; gap: 10px; padding: 14px 12px; margin-bottom: 14px; border: 3px solid var(--ink); border-radius: var(--radius); background: var(--surface); box-shadow: 4px 4px 0 var(--ink); }
+  .day:first-child { border-top: 3px solid var(--ink); border-left: 3px solid var(--ink); }
   .crunch-toggle { width: 100%; justify-content: center; }
-  .day__blocked { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .stat-row { padding: 2px 0; }
-  .day:first-child { border-top: 0; }
+  .day__blocked { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
+  .stat-row { padding: 3px 0; }
+  .stat-row dt { font-size: 12px; }
+  .stat-row dd { font-size: 18px; }
+  .day__mode-name { font-size: 1.2rem; }
+  .day__weekday { font-size: 1.5rem; }
+  .day__weather-meta { font-size: 12px; }
   .day--crunch { background: var(--green-soft); }
   .day__top { gap: 7px; }
   .day__body { gap: 8px; }
