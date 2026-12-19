@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import BlobCursor from './components/BlobCursor';
 import ControlsBar from './components/ControlsBar';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
@@ -72,7 +73,7 @@ export default function App() {
       : '';
 
   return (
-    <div className="app">
+    <div className="app" style={{ position: 'relative' }}>
       <header className="masthead">
         <div className="masthead__meta">
           <Badge className="masthead__badge" variant="outline">SS2 · Greener Commute Planner</Badge>
@@ -171,6 +172,7 @@ export default function App() {
         <Separator orientation="vertical" className="site-footer__sep" />
         <span>CC BY 4.0 · Emission factors: DEFRA 2026 UK proxies</span>
       </footer>
+      <BlobCursor material="chrome" color="#f43f5e" size={24} morph={0.1} morphSpeed={1} lag={0.6} stretch={0} wobble={0} drip={0.45} shine={0.45} splashCount={7} splashSpeed={0} splashGravity={0.9} regrow={0.75} shadow hideCursor={false} style={{ zIndex: 9999 }} />
     </div>
   );
 }
