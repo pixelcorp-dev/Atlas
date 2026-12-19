@@ -2,13 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import BlobCursor from './components/BlobCursor';
 import ControlsBar from './components/ControlsBar';
 import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
 import DayCard from './components/DayCard';
 import MathDrawer from './components/MathDrawer';
 import ParetoChart from './components/ParetoChart';
 import SummaryPanel from './components/SummaryPanel';
 import { CORRIDORS, customCorridor } from './lib/corridors';
-import { formatDateShort } from './lib/format';
 import { DEFAULT_THRESHOLDS } from './lib/modes';
 import { applyScenario, scenarioBlockedModes } from './lib/scenario';
 import { solveWeek, type FrontierPoint } from './lib/solver';
@@ -83,33 +81,23 @@ export default function App() {
     setCrunch((previous) => previous.map((value, i) => (i === index ? !value : value)));
   }
 
-  const dateRange =
-    effectiveDays.length === 5
-      ? `${formatDateShort(effectiveDays[0].date)} – ${formatDateShort(effectiveDays[4].date)}`
-      : '';
 
   return (
     <div className="app" style={{ position: 'relative' }}>
       <header className="masthead">
         <div className="masthead__meta">
           <Badge className="masthead__badge" variant="outline">SS2 · Greener Commute Planner</Badge>
-          {dateRange && <span className="masthead__range mono">{dateRange}</span>}
         </div>
         <div className="masthead__title-row">
-          <svg className="site-logo" viewBox="0 0 48 48" width="52" height="52" aria-label="CommuteMix logo" role="img">
-            <rect x="2" y="2" width="44" height="44" rx="10" fill="#FFFDF7" stroke="#0a0a0a" strokeWidth="3" />
-            <path d="M8 34 C 12 22, 20 40, 26 26 S 40 12, 42 18" fill="none" stroke="#0a0a0a" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-            <circle cx="8" cy="34" r="5" fill="#FFE600" stroke="#0a0a0a" strokeWidth="2.5" />
-            <circle cx="42" cy="18" r="5" fill="#1c6df5" stroke="#0a0a0a" strokeWidth="2.5" />
-            <path d="M20 20 l4 -6 l4 6 z" fill="#f43f5e" stroke="#0a0a0a" strokeWidth="2" strokeLinejoin="round" />
-          </svg>
-          <h1 className="masthead__title">
-            Commute<span>Mix</span>
-          </h1>
-          <p className="masthead__tagline">Plan your whole commute week.</p>
+          <img className="site-logo" src="/iconnew.png" alt="Verdant Voyage logo" width="52" height="52" />
+          <div className="masthead__title-wrap">
+            <h1 className="sr-only">Verdant Voyage</h1>
+            <img className="masthead__title-img" src="/garden.png" alt="Verdant Voyage" />
+          </div>
+          <p className="masthead__tagline">Miles mapped, smoke silenced.</p>
         </div>
         <p className="intro-line">
-          Pick a corridor and get a 5-day plan that balances travel time, cost, and CO₂. Adjust your budget
+          Pick a city and get a 5-day plan that balances travel time, cost, and CO₂. Adjust your budget
           and time, then adopt the plan that fits.
         </p>
       </header>
@@ -187,12 +175,6 @@ export default function App() {
       </main>
 
       <footer className="site-footer">
-        <span>
-          <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">
-            Weather data by Open-Meteo.com
-          </a>
-        </span>
-        <Separator orientation="vertical" className="site-footer__sep" />
         <span>CC BY 4.0 · Emission factors: DEFRA 2026 UK proxies</span>
       </footer>
       {!isMobile && (

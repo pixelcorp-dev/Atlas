@@ -50,13 +50,13 @@ export default function ControlsBar({
         : 'Sample data (offline)';
 
   return (
-    <section className="controls" aria-label="Corridor and weather">
+    <section className="controls" aria-label="City and weather">
       <div className="controls__row">
         <div className="controls__group">
-          <span className="eyebrow" id="corridor-label">
-            Corridor
+          <span className="eyebrow" id="city-label">
+            City
           </span>
-          <div className="preset-tabs" role="group" aria-labelledby="corridor-label">
+          <div className="preset-tabs" role="group" aria-labelledby="city-label">
             {corridors.map((corridor) => (
               <button
                 key={corridor.id}
@@ -69,6 +69,26 @@ export default function ControlsBar({
               </button>
             ))}
           </div>
+          <select
+            className="city-select"
+            aria-label="City"
+            value={location.id.startsWith('custom') ? 'custom' : location.id}
+            onChange={(event) => {
+              const id = event.target.value;
+              if (id === 'custom') return;
+              const picked = corridors.find((c) => c.id === id);
+              if (picked) onPickCorridor(picked);
+            }}
+          >
+            {corridors.map((corridor) => (
+              <option key={corridor.id} value={corridor.id}>
+                {corridor.city}
+              </option>
+            ))}
+            {location.id.startsWith('custom') && (
+              <option value="custom">{location.city} (custom)</option>
+            )}
+          </select>
         </div>
 
         <form className="city-search" role="search" onSubmit={handleSubmit}>
@@ -97,14 +117,6 @@ export default function ControlsBar({
             <span className="status-dot" aria-hidden="true" />
             {statusText}
           </span>
-          <a
-            className="attribution"
-            href="https://open-meteo.com/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Weather data by Open-Meteo.com
-          </a>
         </div>
       </div>
 

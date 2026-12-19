@@ -1,4 +1,4 @@
-# 🌿 CommuteMix
+# 🌿 Verdant Voyage
 
 > **Plan your whole commute week — not just one trip.**
 >
