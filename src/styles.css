@@ -1597,8 +1597,10 @@ input[type='range']:focus-visible {
   .weather-status { width: 100%; justify-content: space-between; }
   .summary { max-width: none; }
   .timetable { grid-template-columns: 1fr; }
-  .day { display: flex; flex-direction: column; gap: 10px; padding: 14px 0; margin-bottom: 12px; border-left: 0; border-top: 3px solid var(--ink); }
+  .day { display: flex; flex-direction: column; gap: 10px; padding: 14px 12px; margin-bottom: 14px; border: 3px solid var(--ink); border-radius: var(--radius); background: var(--surface); }
   .crunch-toggle { width: 100%; justify-content: center; }
+  .day__blocked { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stat-row { padding: 2px 0; }
   .day:first-child { border-top: 0; }
   .day--crunch { background: var(--green-soft); }
   .day__top { gap: 7px; }
