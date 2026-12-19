@@ -75,10 +75,10 @@ export const MODES: readonly ModeSpec[] = [
     icon: '🚲',
     isActive: true,
     isRoad: false,
-    co2KgPerPassengerKm: 0,
+    co2KgPerPassengerKm: 0.01,
     detourFactor: 1.0,
     occupancy: 1,
-    fareNote: 'No fare; cycling at 15 km/h',
+    fareNote: 'No fare; cycling at 15 km/h; small food-energy emissions',
   },
 ];
 
@@ -142,6 +142,6 @@ export function baseCo2Kg(mode: ModeId, oneWayKm: number): number {
     case 'bus':
       return 2 * oneWayKm * 0.10151;
     case 'active':
-      return 0;
+      return 2 * oneWayKm * 0.01;
   }
 }

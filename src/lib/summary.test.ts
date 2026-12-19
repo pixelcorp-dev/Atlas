@@ -17,7 +17,7 @@ const clear: DayWeather = {
 const plan: FrontierPoint = {
   timeMin: 416,
   cost: 344,
-  co2Kg: 1.736,
+  co2Kg: 2.016,
   modes: ['active', 'metro', 'metro', 'metro', 'metro'],
 };
 
@@ -30,7 +30,7 @@ describe('summary', () => {
 
   it('summarises savings against solo cab', () => {
     expect(summarizeSavings(plan, { timeMin: 492, cost: 3000, co2Kg: 22.615 })).toEqual({
-      co2CutPct: 92,
+      co2CutPct: 91,
       costSaved: 2656,
       costCutPct: 89,
       timeDeltaPerDay: -15.2,

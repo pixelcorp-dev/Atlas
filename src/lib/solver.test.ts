@@ -40,7 +40,7 @@ describe('solveWeek', () => {
     expect(result.best).toEqual({
       timeMin: 416,
       cost: 344,
-      co2Kg: 1.736,
+      co2Kg: 2.016,
       modes: ['active', 'metro', 'metro', 'metro', 'metro'],
     });
   });
@@ -63,7 +63,7 @@ describe('solveWeek', () => {
     expect(result.best).toEqual({
       timeMin: 416,
       cost: 344,
-      co2Kg: 1.736,
+      co2Kg: 2.016,
       modes: ['active', 'metro', 'metro', 'metro', 'metro'],
     });
   });
@@ -122,7 +122,7 @@ describe('solveWeek', () => {
     const loose = solveWeek({ corridor, days, budget: 1200, extraMinutes: 40 });
     expect(strict.best?.modes).toEqual(['metro', 'metro', 'metro', 'metro', 'metro']);
     expect(strict.best?.co2Kg).toBe(2.17);
-    expect(loose.best?.co2Kg).toBe(1.736);
+    expect(loose.best?.co2Kg).toBe(2.016);
   });
 
   it('returns a non-dominated sorted frontier of feasible weeks', () => {

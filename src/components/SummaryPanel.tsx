@@ -204,7 +204,7 @@ export default function SummaryPanel({
         </div>
       </div>
 
-      <details className="fold">
+      <details className="fold advanced-fold">
         <summary>Advanced options</summary>
         <div className="fold__body">
           <div className="control-block">
@@ -233,7 +233,7 @@ export default function SummaryPanel({
         </div>
       </div>
 
-      <details className="fold">
+      <details className="fold advanced-fold">
         <summary>Weather rules (design defaults)</summary>
         <div className="fold__body">
           <div className="slider-row">

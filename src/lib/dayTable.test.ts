@@ -48,7 +48,7 @@ describe('buildDayTable', () => {
     expect(cell(rows, 'active')).toMatchObject({
       timeMin: 112,
       cost: 0,
-      co2Kg: 0,
+      co2Kg: 0.28,
       blocked: false,
       notes: [],
     });

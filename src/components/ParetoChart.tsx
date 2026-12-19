@@ -106,6 +106,16 @@ export default function ParetoChart({ frontier, best, plan, maxAllowedTime, onAd
   const bestPoint = best ? frontier.find((p) => samePoint(p, best)) : undefined;
   const hoverPoint = hoverIndex != null ? frontier[hoverIndex] : undefined;
 
+  const frontierLine = [...frontier]
+    .sort((a, b) => a.timeMin - b.timeMin)
+    .map((p) => `${xOf(p.timeMin)},${yOf(p.co2Kg)}`)
+    .join(' ');
+
+  const minTime = frontier.length ? Math.min(...times) : 0;
+  const maxTime = frontier.length ? Math.max(...times) : 0;
+  const minCo2 = frontier.length ? Math.min(...co2s) : 0;
+  const maxCo2 = frontier.length ? Math.max(...co2s) : 0;
+
   return (
     <section className="chart" aria-labelledby="chart-heading">
       <div className="section-head">
@@ -201,6 +211,18 @@ export default function ParetoChart({ frontier, best, plan, maxAllowedTime, onAd
                   Weekly time (min)
                 </text>
 
+                {frontier.length > 1 && (
+                  <polyline
+                    points={frontierLine}
+                    fill="none"
+                    stroke="var(--red)"
+                    strokeWidth={2.5}
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                    opacity={0.85}
+                  />
+                )}
+
                 {showCap && (
                   <g>
                     <line
@@ -263,10 +285,10 @@ export default function ParetoChart({ frontier, best, plan, maxAllowedTime, onAd
                         <circle
                           cx={x}
                           cy={y}
-                          r={10}
+                          r={13}
                           fill="none"
                           stroke="var(--yellow)"
-                          strokeWidth={2}
+                          strokeWidth={3}
                         />
                       )}
                       {isPlan && !isBest && (
@@ -293,7 +315,7 @@ export default function ParetoChart({ frontier, best, plan, maxAllowedTime, onAd
                         className="pareto-dot__core"
                         cx={x}
                         cy={y}
-                        r={isBest ? 6.5 : 5}
+                        r={isBest ? 8 : 6}
                         fill={colorOf(point.cost)}
                         stroke="var(--ink)"
                         strokeWidth={1.5}
@@ -358,6 +380,11 @@ export default function ParetoChart({ frontier, best, plan, maxAllowedTime, onAd
             </div>
           </div>
 
+          <p className="chart__stats">
+            {frontier.length} plans · time {Math.round(minTime)}–{Math.round(maxTime)} min · CO₂ {minCo2.toFixed(2)}–{maxCo2.toFixed(2)} kg · best saves{' '}
+            {(maxCo2 - minCo2).toFixed(2)} kg
+          </p>
+
           <div className="chart__legend" aria-hidden="true">
             <span className="legend-item">
               <i className="legend-swatch legend-swatch--low" />
@@ -370,6 +397,10 @@ export default function ParetoChart({ frontier, best, plan, maxAllowedTime, onAd
             <span className="legend-item">
               <i className="legend-swatch legend-swatch--ring" />
               Best
+            </span>
+            <span className="legend-item">
+              <i className="legend-swatch legend-swatch--line" />
+              Frontier
             </span>
             {showCap && (
               <span className="legend-item">

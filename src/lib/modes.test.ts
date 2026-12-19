@@ -59,7 +59,7 @@ describe('modes', () => {
     expect(baseCo2Kg('carpool', 14)).toBeCloseTo(2.4421824, 5);
     expect(baseCo2Kg('metro', 14)).toBeCloseTo(0.43372, 5);
     expect(baseCo2Kg('bus', 14)).toBeCloseTo(2.84228, 5);
-    expect(baseCo2Kg('active', 14)).toBe(0);
+    expect(baseCo2Kg('active', 14)).toBeCloseTo(0.28, 5);
   });
 
   it('exposes mode metadata', () => {
@@ -70,13 +70,20 @@ describe('modes', () => {
     expect(MODE_BY_ID.active.isActive).toBe(true);
   });
 
-  it('offers three preset corridors', () => {
+  it('offers preset corridors for major Indian cities', () => {
     expect(CORRIDORS.map((c) => c.id)).toEqual([
       'delhi-cp-noida',
       'mumbai-andheri-bkc',
       'bengaluru-whitefield',
+      'chennai-omr-tnagar',
+      'kolkata-saltlake-parkst',
+      'hyderabad-hitec-secunderabad',
+      'ahmedabad-sg-highway',
+      'pune-hinjewadi-shivajinagar',
+      'jaipur-mansarovar-miroad',
     ]);
     expect(CORRIDORS[0]).toMatchObject({ oneWayKm: 14, roadSpeedKmh: 19, city: 'Delhi NCR' });
+    expect(CORRIDORS).toHaveLength(9);
   });
 
   it('builds a custom corridor with a 12 km default', () => {

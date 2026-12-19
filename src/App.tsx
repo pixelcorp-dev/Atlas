@@ -26,6 +26,14 @@ export default function App() {
   const [thresholds, setThresholds] = useState<WeatherThresholds>(DEFAULT_THRESHOLDS);
   const [scenario, setScenario] = useState<Scenario>('live');
     const [adopted, setAdopted] = useState<FrontierPoint | null>(null);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 920 : true,
+  );
+  useEffect(() => {
+    const onResize = () => setIsDesktop(window.innerWidth >= 920);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 760 : false,
   );
@@ -88,9 +96,12 @@ export default function App() {
           {dateRange && <span className="masthead__range mono">{dateRange}</span>}
         </div>
         <div className="masthead__title-row">
-          <svg className="site-logo" viewBox="0 0 48 48" width="48" height="48" aria-label="CommuteMix logo" role="img">
-            <rect x="2" y="2" width="44" height="44" rx="8" fill="#FFE600" stroke="#0a0a0a" strokeWidth="3" />
-            <text x="24" y="32" textAnchor="middle" fontFamily="Bricolage Grotesque, sans-serif" fontWeight="900" fontSize="20" fill="#0a0a0a">CM</text>
+          <svg className="site-logo" viewBox="0 0 48 48" width="52" height="52" aria-label="CommuteMix logo" role="img">
+            <rect x="2" y="2" width="44" height="44" rx="10" fill="#FFFDF7" stroke="#0a0a0a" strokeWidth="3" />
+            <path d="M8 34 C 12 22, 20 40, 26 26 S 40 12, 42 18" fill="none" stroke="#0a0a0a" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="8" cy="34" r="5" fill="#FFE600" stroke="#0a0a0a" strokeWidth="2.5" />
+            <circle cx="42" cy="18" r="5" fill="#1c6df5" stroke="#0a0a0a" strokeWidth="2.5" />
+            <path d="M20 20 l4 -6 l4 6 z" fill="#f43f5e" stroke="#0a0a0a" strokeWidth="2" strokeLinejoin="round" />
           </svg>
           <h1 className="masthead__title">
             Commute<span>Mix</span>
@@ -141,7 +152,7 @@ export default function App() {
             </div>
           </section>
 
-          <details className="fold">
+          <details className="fold chart-fold" open={isDesktop}>
             <summary>Time vs CO₂ frontier (advanced)</summary>
             <div className="fold__body">
               <ParetoChart
