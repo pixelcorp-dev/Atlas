@@ -25,7 +25,6 @@ export default function App() {
   const [thresholds, setThresholds] = useState<WeatherThresholds>(DEFAULT_THRESHOLDS);
   const [scenario, setScenario] = useState<Scenario>('live');
   const [adopted, setAdopted] = useState<FrontierPoint | null>(null);
-
   useEffect(() => {
     let cancelled = false;
     setWeatherStatus('loading');
