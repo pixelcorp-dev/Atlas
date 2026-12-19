@@ -182,17 +182,21 @@ summary:focus-visible,
 .masthead__title {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(2.5rem, 11vw, 7rem);
-  line-height: 0.84;
-  letter-spacing: -0.035em;
+  font-weight: 900;
+  font-size: clamp(3rem, 13vw, 8.5rem);
+  line-height: 0.82;
+  letter-spacing: -0.045em;
 }
 
 .masthead__title span {
-  font-style: normal;
-  font-weight: 800;
+  font-style: italic;
+  font-weight: 900;
   color: var(--blue);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
+  display: inline-block;
+  transform: rotate(-4deg);
+  -webkit-text-stroke: 2px var(--ink);
+  paint-order: stroke fill;
 }
 
 .masthead__tagline {
