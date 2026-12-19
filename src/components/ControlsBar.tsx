@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react';
 import { geocodeCity } from '../lib/weather';
-import RouteStrip from './RouteStrip';
 import type { Corridor, GeoPlace, WeatherStatus } from '../lib/types';
 
 interface Props {
@@ -110,8 +109,7 @@ export default function ControlsBar({
       </div>
 
       <div className="controls__meta">
-        <RouteStrip corridor={location} />
-        <p className="hint">Typed cities use a 12 km commute. Presets use real corridor lengths.</p>
+        <p className="hint">Route: {location.city} · {location.oneWayKm} km each way · {location.roadSpeedKmh} km/h road speed. Typed cities use a 12 km commute.</p>
       </div>
 
       {error && (

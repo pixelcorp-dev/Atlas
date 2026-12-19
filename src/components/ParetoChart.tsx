@@ -11,8 +11,8 @@ interface Props {
   onAdopt(point: FrontierPoint): void;
 }
 
-const LOW_COST = [14, 107, 69];
-const HIGH_COST = [217, 119, 6];
+const LOW_COST = [28, 109, 245];
+const HIGH_COST = [216, 38, 44];
 
 function costColor(t: number): string {
   const c = LOW_COST.map((low, i) => Math.round(low + (HIGH_COST[i] - low) * t));
@@ -113,8 +113,7 @@ export default function ParetoChart({ frontier, best, plan, maxAllowedTime, onAd
         <h2 id="chart-heading">Time vs CO2 frontier</h2>
       </div>
       <p className="chart__caption">
-        Each dot is a non-dominated week. Colour shows weekly cost (green = low, amber = high).
-        Click a dot to adopt it.
+        Each dot is one possible week. Click a dot to adopt it. Color shows weekly cost (blue = low, red = high).
       </p>
 
       {frontier.length === 0 ? (
@@ -209,9 +208,9 @@ export default function ParetoChart({ frontier, best, plan, maxAllowedTime, onAd
                       y1={PAD.top}
                       x2={xOf(cap)}
                       y2={PAD.top + INNER_H}
-                      stroke="var(--green)"
-                      strokeWidth={1}
-                      strokeDasharray="4 4"
+                      stroke="var(--blue)"
+                      strokeWidth={2}
+                      strokeDasharray="5 5"
                       opacity={0.6}
                     />
                     <text
@@ -266,8 +265,8 @@ export default function ParetoChart({ frontier, best, plan, maxAllowedTime, onAd
                           cy={y}
                           r={10}
                           fill="none"
-                          stroke="var(--green)"
-                          strokeWidth={1.5}
+                          stroke="var(--yellow)"
+                          strokeWidth={2}
                         />
                       )}
                       {isPlan && !isBest && (
@@ -337,7 +336,7 @@ export default function ParetoChart({ frontier, best, plan, maxAllowedTime, onAd
                             y={ty}
                             width={boxW}
                             height={boxH}
-                            rx={2}
+                            rx={8}
                             fill="var(--ink)"
                           />
                           <text x={tx + 10} y={ty + 19} className="chart__tip-main">

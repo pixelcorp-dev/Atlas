@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
 import CountUp from './CountUp';
-import EmissionsCompare from './EmissionsCompare';
 import SplitFlapText from './SplitFlapText';
-import WeekTape from './WeekTape';
 import { formatCurrency, formatDuration, formatKg, formatSignedMinutes } from '../lib/format';
 import { summarizeSavings, type BaselineTotals } from '../lib/summary';
 import type { FrontierPoint, SolveResult } from '../lib/solver';
@@ -106,8 +104,6 @@ export default function SummaryPanel({
             {formatKg(plan.co2Kg)}
           </p>
 
-          <WeekTape modes={plan.modes} />
-
           {adopted && (
             <div className="adopted" role="status">
               <span>Adopted from frontier</span>
@@ -162,7 +158,6 @@ export default function SummaryPanel({
             </div>
           </div>
 
-          <EmissionsCompare planCo2Kg={plan.co2Kg} baselineCo2Kg={baseline.co2Kg} />
         </>
       ) : (
         <div className="warning-box" role="alert">
@@ -209,9 +204,12 @@ export default function SummaryPanel({
         </div>
       </div>
 
-      <div className="control-block">
-        <span className="eyebrow">Stress-test the week</span>
-        <div className="scenarios">
+      <details className="fold">
+        <summary>Advanced options</summary>
+        <div className="fold__body">
+          <div className="control-block">
+            <span className="eyebrow">Stress-test the week</span>
+            <div className="scenarios">
           {SCENARIOS.map((item) => (
             <button
               key={item.value}
@@ -299,6 +297,8 @@ export default function SummaryPanel({
             Defaults follow EPA AQI and NWS heat guidance. These are design rules, not official
             safety limits.
           </p>
+        </div>
+      </details>
         </div>
       </details>
     </section>

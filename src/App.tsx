@@ -82,6 +82,10 @@ export default function App() {
           </h1>
           <p className="masthead__tagline">Plan your whole commute week.</p>
         </div>
+        <p className="intro-line">
+          Pick a corridor and get a 5-day plan that balances travel time, cost, and CO₂. Adjust your budget
+          and time, then adopt the plan that fits.
+        </p>
       </header>
 
       <ControlsBar
@@ -122,13 +126,18 @@ export default function App() {
             </div>
           </section>
 
-          <ParetoChart
-            frontier={result.frontier}
-            best={result.best}
-            plan={plan}
-            maxAllowedTime={result.maxAllowedTime}
-            onAdopt={setAdopted}
-          />
+          <details className="fold">
+            <summary>Time vs CO₂ frontier (advanced)</summary>
+            <div className="fold__body">
+              <ParetoChart
+                frontier={result.frontier}
+                best={result.best}
+                plan={plan}
+                maxAllowedTime={result.maxAllowedTime}
+                onAdopt={setAdopted}
+              />
+            </div>
+          </details>
         </div>
 
         <aside className="layout__rail">
