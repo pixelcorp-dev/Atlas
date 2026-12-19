@@ -178,7 +178,7 @@ export default function App() {
         <span>CC BY 4.0 · Emission factors: DEFRA 2026 UK proxies</span>
       </footer>
       {!isMobile && (
-        <BlobCursor material="chrome" color="#f43f5e" size={24} morph={0.1} morphSpeed={1} lag={0.6} stretch={0} wobble={0} drip={0.45} shine={0.45} splashCount={7} splashSpeed={0} splashGravity={0.9} regrow={0.75} shadow hideCursor={false} style={{ zIndex: 9999 }} />
+        <BlobCursor material="chrome" color="#f43f5e" size={24} morph={0.1} morphSpeed={1} lag={0.6} stretch={0} wobble={0} drip={0.45} shine={0.45} splashCount={7} splashSpeed={0} splashGravity={0.9} regrow={0.75} shadow hideCursor={true} style={{ zIndex: 9999 }} />
       )}
     </div>
   );
