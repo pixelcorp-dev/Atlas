@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-import LaserFlow from './LaserFlow';
+import { useEffect, useState } from 'react';
 import CountUp from './CountUp';
 import SplitFlapText from './SplitFlapText';
 import { formatCurrency, formatDuration, formatKg, formatSignedMinutes } from '../lib/format';
@@ -70,7 +69,6 @@ export default function SummaryPanel({
   const savings = plan ? summarizeSavings(plan, baseline) : null;
   const reducedMotion = usePrefersReducedMotion();
   const countDuration = reducedMotion ? 0 : 0.7;
-  const boardRef = useRef<HTMLDivElement>(null);
 
   return (
     <section className="summary" aria-labelledby="summary-heading">
@@ -81,21 +79,7 @@ export default function SummaryPanel({
 
       {plan && savings ? (
         <>
-          <div style={{ position: 'relative', height: 200, overflow: 'visible' }}>
-            <LaserFlow
-              surfaceRef={boardRef}
-              beamPosition={0.5}
-              color="#ffd23f"
-              intensity={1.6}
-              flare={1.4}
-              spread={1.3}
-              spill={1}
-              fog={0.25}
-              dust={1.4}
-              theme="dark"
-              style={{ position: 'absolute', inset: 0 }}
-            />
-            <div ref={boardRef} className="summary__board" style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
+          <div className="summary__board">
             <span className="summary__board-label">Weekly travel time</span>
             <SplitFlapText
               text={boardTime(plan.timeMin)}
@@ -113,7 +97,6 @@ export default function SummaryPanel({
               align="center"
               className="summary__flap"
             />
-            </div>
           </div>
 
           <p className="summary__totals">
