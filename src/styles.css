@@ -138,6 +138,12 @@ summary:focus-visible,
   padding: 28px clamp(20px, 4vw, 44px) 48px;
 }
 
+/* ---------- Site logo ---------- */
+.site-logo {
+  flex: 0 0 auto;
+  filter: drop-shadow(3px 3px 0 var(--ink));
+}
+
 /* ---------- Masthead ---------- */
 
 .masthead__meta {
@@ -1826,4 +1832,27 @@ input[type='range']:focus-visible {
   html {
     @apply font-sans;
   }
+}
+/* ---------- Mobile polish (spacing + buttons) ---------- */
+@media (max-width: 760px) {
+  .app { padding-top: 18px; padding-bottom: 32px; }
+  .masthead__title-row { gap: 14px; padding-top: 12px; padding-bottom: 16px; }
+  .masthead__tagline { font-size: 1.15rem; }
+  .controls { padding: 14px 0 18px; gap: 14px; }
+  .controls__row { gap: 14px 16px; }
+  .day { margin-bottom: 16px; padding: 16px 14px; }
+  .day__top { gap: 8px; }
+  .day__body { gap: 10px; }
+  .crunch-toggle { min-height: 44px; font-size: 1rem; padding: 10px 14px; }
+  .scenario-btn { min-height: 40px; padding: 8px 12px; font-size: 0.95rem; }
+  .btn--solid { min-height: 44px; padding: 10px 16px; }
+  .preset-tab { min-height: 40px; padding: 8px 12px; }
+  .fold summary { min-height: 44px; padding: 10px 0; font-size: 1rem; }
+  .slider-block { gap: 8px; margin-bottom: 14px; }
+  .summary { gap: 22px; padding: 4px 0; }
+  .summary__board { padding: 14px 10px 16px; }
+  .saving { padding: 6px 0; }
+  .layout__main { gap: 24px; }
+  .section-head { margin-bottom: 14px; }
+  .site-footer { gap: 10px; flex-wrap: wrap; }
 }

@@ -94,11 +94,11 @@ export default function DayCard({
             <span className="crunch-toggle__box" aria-hidden="true">
               {crunch ? '✓' : ''}
             </span>
-            Crunch day
+            Flexible day
           </button>
           {crunch && (
             <p className="crunch-hint">
-              Speed protected: within 8 min of the day's fastest mode
+              Almost as fast: within 8 min of the fastest option
             </p>
           )}
         </div>

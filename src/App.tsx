@@ -26,6 +26,14 @@ export default function App() {
   const [thresholds, setThresholds] = useState<WeatherThresholds>(DEFAULT_THRESHOLDS);
   const [scenario, setScenario] = useState<Scenario>('live');
     const [adopted, setAdopted] = useState<FrontierPoint | null>(null);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 760 : false,
+  );
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 760);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -80,6 +88,10 @@ export default function App() {
           {dateRange && <span className="masthead__range mono">{dateRange}</span>}
         </div>
         <div className="masthead__title-row">
+          <svg className="site-logo" viewBox="0 0 48 48" width="48" height="48" aria-label="CommuteMix logo" role="img">
+            <rect x="2" y="2" width="44" height="44" rx="8" fill="#FFE600" stroke="#0a0a0a" strokeWidth="3" />
+            <text x="24" y="32" textAnchor="middle" fontFamily="Bricolage Grotesque, sans-serif" fontWeight="900" fontSize="20" fill="#0a0a0a">CM</text>
+          </svg>
           <h1 className="masthead__title">
             Commute<span>Mix</span>
           </h1>
@@ -172,7 +184,9 @@ export default function App() {
         <Separator orientation="vertical" className="site-footer__sep" />
         <span>CC BY 4.0 · Emission factors: DEFRA 2026 UK proxies</span>
       </footer>
-      <BlobCursor material="chrome" color="#f43f5e" size={24} morph={0.1} morphSpeed={1} lag={0.6} stretch={0} wobble={0} drip={0.45} shine={0.45} splashCount={7} splashSpeed={0} splashGravity={0.9} regrow={0.75} shadow hideCursor={false} style={{ zIndex: 9999 }} />
+      {!isMobile && (
+        <BlobCursor material="chrome" color="#f43f5e" size={24} morph={0.1} morphSpeed={1} lag={0.6} stretch={0} wobble={0} drip={0.45} shine={0.45} splashCount={7} splashSpeed={0} splashGravity={0.9} regrow={0.75} shadow hideCursor={false} style={{ zIndex: 9999 }} />
+      )}
     </div>
   );
 }

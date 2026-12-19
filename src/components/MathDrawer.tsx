@@ -66,7 +66,7 @@ export default function MathDrawer({ result, corridor, thresholds }: Props) {
           <li>Objective: lowest weekly CO₂, then lowest cost, then lowest time.</li>
           <li>Budget cap: weekly cost stays within the weekly budget slider.</li>
           <li>Time cap: fastest feasible week + extra weekly minutes.</li>
-          <li>Crunch rule: only modes within 8 min of that day's fastest available mode.</li>
+          <li>Flexible day rule: only modes within 8 min of that day's fastest available mode.</li>
           <li>
             Active travel blocks when rain ≥ {thresholds.rainBlockProb}%, AQI ≥{' '}
             {thresholds.aqiBlock}, or heat ≥ {thresholds.heatBlockC}°C.
