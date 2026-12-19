@@ -89,7 +89,7 @@ export default function App() {
           <Badge className="masthead__badge" variant="outline">SS2 · Greener Commute Planner</Badge>
         </div>
         <div className="masthead__title-row">
-          <img className="site-logo" src="/iconnew.png" alt="Verdant Voyage logo" width="52" height="52" />
+          <img className="site-logo" src="/compass.png" alt="Verdant Voyage logo" width="120" height="120" />
           <div className="masthead__title-wrap">
             <h1 className="sr-only">Verdant Voyage</h1>
             <img className="masthead__title-img" src="/garden.png" alt="Verdant Voyage" />
