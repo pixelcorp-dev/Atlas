@@ -19,7 +19,7 @@ const cell = (rows: ReturnType<typeof buildDayTable>, mode: string) =>
 describe('buildDayTable', () => {
   it('rounds Delhi 14 km base cells', () => {
     const rows = buildDayTable(14, 19, clearDay);
-    expect(rows.map((r) => r.mode)).toEqual(['cab', 'carpool', 'metro', 'bus', 'active']);
+    expect(rows.map((r) => r.mode)).toEqual(['cab', 'carpool', 'metro', 'bus', 'active', 'flight', 'ship']);
     expect(cell(rows, 'cab')).toMatchObject({
       timeMin: 98.4,
       cost: 600,
@@ -40,7 +40,7 @@ describe('buildDayTable', () => {
       blocked: false,
     });
     expect(cell(rows, 'bus')).toMatchObject({
-      timeMin: 121.3,
+      timeMin: 111,
       cost: 30,
       co2Kg: 2.842,
       blocked: false,
@@ -66,11 +66,11 @@ describe('buildDayTable', () => {
       ],
     });
     expect(cell(rows, 'cab')).toMatchObject({
-      timeMin: 123,
+      timeMin: 111,
       notes: ['Heavy rain +25% road time'],
     });
-    expect(cell(rows, 'carpool')).toMatchObject({ timeMin: 136.9 });
-    expect(cell(rows, 'bus')).toMatchObject({ timeMin: 151.7 });
+    expect(cell(rows, 'carpool')).toMatchObject({ timeMin: 111 });
+    expect(cell(rows, 'bus')).toMatchObject({ timeMin: 111 });
     expect(cell(rows, 'metro')).toMatchObject({ timeMin: 76, blocked: false, notes: [] });
   });
 

@@ -1,4 +1,4 @@
-import { CRUNCH_SLACK_MIN, DEFAULT_THRESHOLDS, MODE_IDS, SCHEDULE_COUNT } from './modes';
+import { CRUNCH_SLACK_MIN, DEFAULT_THRESHOLDS, MODE_IDS } from './modes';
 import { buildDayTable, round1, round2, round3, type ModeDayCell } from './dayTable';
 import type { Corridor, DayInput, ModeId, WeatherThresholds } from './types';
 
@@ -91,10 +91,13 @@ export function solveWeek(options: SolveOptions): SolveResult {
     }),
   );
 
+  const N = MODE_IDS.length;
+  const D = options.days.length;
+  const total = N ** D;
   const candidates: FrontierPoint[] = [];
   let evaluated = 0;
 
-  for (let code = 0; code < SCHEDULE_COUNT; code++) {
+  for (let code = 0; code < total; code++) {
     evaluated++;
     const modes: ModeId[] = [];
     let timeSum = 0;
@@ -102,8 +105,8 @@ export function solveWeek(options: SolveOptions): SolveResult {
     let co2Sum = 0;
     let ok = true;
 
-    for (let d = 0; d < 5; d++) {
-      const idx = Math.floor(code / 5 ** d) % 5;
+    for (let d = 0; d < D; d++) {
+      const idx = Math.floor(code / N ** d) % N;
       if (!allowed[d]?.[idx]) {
         ok = false;
         break;

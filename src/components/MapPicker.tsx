@@ -6,13 +6,6 @@ interface Props {
   onDestination: (dest: { latitude: number; longitude: number; distanceKm: number } | null) => void;
 }
 
-interface SearchResult {
-  name: string;
-  latitude: number;
-  longitude: number;
-  admin1?: string;
-}
-
 function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const R = 6371;
   const toRad = (v: number) => (v * Math.PI) / 180;
@@ -33,10 +26,12 @@ export default function MapPicker({ origin, onOriginChange, onDestination }: Pro
   const flagIconRef = useRef<any>(null);
   const onDestinationRef = useRef(onDestination);
   onDestinationRef.current = onDestination;
+  const originRef = useRef(origin);
+  originRef.current = origin;
   const placeDestinationRef = useRef<(lat: number, lng: number) => void>(() => {});
 
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<SearchResult[]>([]);
+  const [results, setResults] = useState<{ name: string; latitude: number; longitude: number; admin1?: string }[]>([]);
   const [searching, setSearching] = useState(false);
   const [locating, setLocating] = useState(false);
 
@@ -95,7 +90,7 @@ export default function MapPicker({ origin, onOriginChange, onDestination }: Pro
     // Recompute destination distance if a destination is set.
     if (destCoordsRef.current) {
       const { lat, lng } = destCoordsRef.current;
-      const km = haversineKm(origin.latitude, origin.longitude, lat, lng);
+      const km = haversineKm(originRef.current.latitude, originRef.current.longitude, lat, lng);
       if (destMarkerRef.current) {
         destMarkerRef.current.bindPopup(`Destination · ${km.toFixed(1)} km`);
       }
@@ -113,7 +108,7 @@ export default function MapPicker({ origin, onOriginChange, onDestination }: Pro
       destMarkerRef.current = L.marker([lat, lng], { icon: flagIconRef.current }).addTo(map);
     }
     destCoordsRef.current = { lat, lng };
-    const km = haversineKm(origin.latitude, origin.longitude, lat, lng);
+    const km = haversineKm(originRef.current.latitude, originRef.current.longitude, lat, lng);
     destMarkerRef.current.bindPopup(`Destination · ${km.toFixed(1)} km`).openPopup();
     onDestinationRef.current({ latitude: lat, longitude: lng, distanceKm: Math.round(km * 10) / 10 });
   }
@@ -126,20 +121,68 @@ export default function MapPicker({ origin, onOriginChange, onDestination }: Pro
     setSearching(true);
     setResults([]);
     try {
-      const url = new URL('https://geocoding-api.open-meteo.com/v1/search');
-      url.searchParams.set('name', name);
-      url.searchParams.set('count', '5');
-      url.searchParams.set('language', 'en');
-      url.searchParams.set('format', 'json');
-      const res = await fetch(url.toString());
-      const data = await res.json();
-      const hits = (data.results ?? []).map((r: any) => ({
-        name: r.name,
-        latitude: r.latitude,
-        longitude: r.longitude,
-        admin1: r.admin1,
-      }));
-      setResults(hits);
+      const origin = originRef.current;
+      const originalQuery = name;
+      const compactQuery = name.replace(/\s+/g, '');
+      // Reverse-geocode the origin to learn its district/state/country.
+      let originDistrict = '';
+      let originState = '';
+      let originCountry = '';
+      if (origin) {
+        try {
+          const rUrl = new URL('https://photon.komoot.io/reverse');
+          rUrl.searchParams.set('lat', String(origin.latitude));
+          rUrl.searchParams.set('lon', String(origin.longitude));
+          const rRes = await fetch(rUrl.toString());
+          const rData = await rRes.json();
+          const rp = rData.features?.[0]?.properties ?? {};
+          originDistrict = rp.district || rp.county || rp.city || '';
+          originState = rp.state || '';
+          originCountry = rp.country || '';
+        } catch {
+          // ignore reverse geocode errors
+        }
+      }
+      async function fetchHits(q: string) {
+        const url = new URL('https://photon.komoot.io/api/');
+        url.searchParams.set('q', q);
+        url.searchParams.set('limit', '10');
+        if (origin) {
+          url.searchParams.set('lat', String(origin.latitude));
+          url.searchParams.set('lon', String(origin.longitude));
+        }
+        const res = await fetch(url.toString());
+        const data = await res.json();
+        const hits = (data.features ?? []).map((f: any) => {
+          const p = f.properties ?? {};
+          const coords = f.geometry?.coordinates ?? [];
+          const district = p.district || p.county || p.city || '';
+          const state = p.state || '';
+          const country = p.country || '';
+          let score = 3;
+          if (originCountry && country === originCountry) score = 2;
+          if (originState && state === originState) score = 1;
+          if (originDistrict && district === originDistrict) score = 0;
+          const dist = origin
+            ? Math.hypot((coords[1] - origin.latitude), (coords[0] - origin.longitude))
+            : 0;
+          return {
+            name: p.name || p.city || q,
+            latitude: coords[1],
+            longitude: coords[0],
+            admin1: state || country,
+            _score: score,
+            _dist: dist,
+          };
+        }).filter((h: any) => Number.isFinite(h.latitude) && Number.isFinite(h.longitude));
+        hits.sort((a: any, b: any) => a._dist - b._dist || a._score - b._score);
+        return hits;
+      }
+      let hits = await fetchHits(originalQuery);
+      if (hits.length === 0 && compactQuery && compactQuery !== originalQuery) {
+        hits = await fetchHits(compactQuery);
+      }
+      setResults(hits.slice(0, 5).map(({ _score, _dist, ...rest }: any) => rest));
     } catch {
       setResults([]);
     } finally {
@@ -205,8 +248,8 @@ export default function MapPicker({ origin, onOriginChange, onDestination }: Pro
         <button type="submit" className="btn btn--solid" disabled={searching}>
           {searching ? '…' : 'Search'}
         </button>
-        <button type="button" className="btn" onClick={handleLocate} disabled={locating}>
-          {locating ? '…' : '📍 My location'}
+        <button type="button" className="btn btn--solid" onClick={handleLocate} disabled={locating} title="Use your current GPS location as the origin">
+          {locating ? '…' : '📍 Use my location'}
         </button>
         <button type="button" className="btn" onClick={clearDestination}>
           Clear
@@ -253,6 +296,9 @@ export default function MapPicker({ origin, onOriginChange, onDestination }: Pro
           ))}
         </ul>
       )}
+      <p className="hint" style={{ margin: 0 }}>
+        Or click on the map to set a destination point.
+      </p>
       </div>
       <div
         ref={containerRef}

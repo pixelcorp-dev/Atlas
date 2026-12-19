@@ -1,15 +1,15 @@
-export type ModeId = 'cab' | 'carpool' | 'metro' | 'bus' | 'active';
+export type ModeId = 'cab' | 'carpool' | 'metro' | 'bus' | 'active' | 'flight' | 'ship';
 export type Scenario = 'live' | 'rainstorm' | 'aqi' | 'strike' | 'heat';
 export type DataSource = 'live' | 'sample';
-export type WeatherStatus = 'loading' | 'live' | 'sample';
+export type WeatherStatus = 'loading' | 'live' | 'error';
 
 export interface DayWeather {
   weekday: number;
   date: string;
   rainProb: number;
-  tempMax: number;
-  tempMin: number;
-  aqi: number;
+  tempMax: number | null;
+  tempMin: number | null;
+  aqi: number | null;
   weatherCode: number;
   source: DataSource;
 }

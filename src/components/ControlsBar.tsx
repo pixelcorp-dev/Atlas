@@ -47,7 +47,7 @@ export default function ControlsBar({
       ? 'Fetching live weather…'
       : weatherStatus === 'live'
         ? `Live forecast · ${location.city}`
-        : 'Sample data (offline)';
+        : 'Live data unavailable';
 
   return (
     <section className="controls" aria-label="City and weather">

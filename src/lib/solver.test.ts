@@ -30,7 +30,7 @@ describe('solveWeek', () => {
       budget: 1200,
       extraMinutes: 40,
     });
-    expect(result.evaluated).toBe(3125);
+    expect(result.evaluated).toBe(16807);
     expect(result.elapsedMs).toBeGreaterThanOrEqual(0);
     expect(result.feasibleCount).toBeGreaterThan(0);
     expect(result.dayTables).toHaveLength(5);

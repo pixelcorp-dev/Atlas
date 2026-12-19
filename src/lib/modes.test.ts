@@ -18,13 +18,13 @@ import { CORRIDORS, CUSTOM_ONE_WAY_KM, CUSTOM_ROAD_SPEED_KMH, customCorridor } f
 
 describe('modes', () => {
   it('keeps solver digit order and constants', () => {
-    expect(MODE_IDS).toEqual(['cab', 'carpool', 'metro', 'bus', 'active']);
-    expect(SCHEDULE_COUNT).toBe(3125);
+    expect(MODE_IDS).toEqual(['cab', 'carpool', 'metro', 'bus', 'active', 'flight', 'ship']);
+    expect(SCHEDULE_COUNT).toBe(16807);
     expect(CRUNCH_SLACK_MIN).toBe(8);
     expect(DEFAULT_THRESHOLDS).toEqual({ rainBlockProb: 50, aqiBlock: 150, heatBlockC: 38 });
     expect(PETROL_PRICE_PER_L).toBe(102.12);
     expect(CARPOOL_OCCUPANTS).toBe(2);
-    expect(MODES).toHaveLength(5);
+    expect(MODES).toHaveLength(7);
   });
 
   it('uses Delhi metro slabs', () => {

@@ -1,7 +1,7 @@
 import type { ModeId, WeatherThresholds } from './types';
 
-export const MODE_IDS: readonly ModeId[] = ['cab', 'carpool', 'metro', 'bus', 'active'];
-export const SCHEDULE_COUNT = 3125;
+export const MODE_IDS: readonly ModeId[] = ['cab', 'carpool', 'metro', 'bus', 'active', 'flight', 'ship'];
+export const SCHEDULE_COUNT = 16807;
 export const CRUNCH_SLACK_MIN = 8;
 export const DEFAULT_THRESHOLDS: WeatherThresholds = {
   rainBlockProb: 50,
@@ -80,6 +80,28 @@ export const MODES: readonly ModeSpec[] = [
     occupancy: 1,
     fareNote: 'No fare; cycling at 15 km/h; small food-energy emissions',
   },
+  {
+    id: 'flight',
+    label: 'Flight',
+    icon: '✈️',
+    isActive: false,
+    isRoad: false,
+    co2KgPerPassengerKm: 0.255,
+    detourFactor: 1.0,
+    occupancy: 1,
+    fareNote: 'Short-haul air fare; airport access time included',
+  },
+  {
+    id: 'ship',
+    label: 'Ship / Ferry',
+    icon: '🚢',
+    isActive: false,
+    isRoad: false,
+    co2KgPerPassengerKm: 0.015,
+    detourFactor: 1.0,
+    occupancy: 1,
+    fareNote: 'Ferry passenger fare; port access time included',
+  },
 ];
 
 export const MODE_BY_ID: Record<ModeId, ModeSpec> = Object.fromEntries(
@@ -113,6 +135,10 @@ export function baseTimeMin(mode: ModeId, oneWayKm: number, roadSpeedKmh: number
       return 2 * ((oneWayKm / 18) * 60 + 14);
     case 'active':
       return 2 * ((oneWayKm / 15) * 60);
+    case 'flight':
+      return 2 * ((oneWayKm / 800) * 60 + 120);
+    case 'ship':
+      return 2 * ((oneWayKm / 30) * 60 + 30);
   }
 }
 
@@ -128,6 +154,10 @@ export function baseCost(mode: ModeId, oneWayKm: number): number {
       return 2 * delhiBusFare(oneWayKm);
     case 'active':
       return 0;
+    case 'flight':
+      return 2 * (800 + 6 * oneWayKm);
+    case 'ship':
+      return 2 * (50 + 2 * oneWayKm);
   }
 }
 
@@ -143,5 +173,9 @@ export function baseCo2Kg(mode: ModeId, oneWayKm: number): number {
       return 2 * oneWayKm * 0.10151;
     case 'active':
       return 2 * oneWayKm * 0.01;
+    case 'flight':
+      return 2 * oneWayKm * 0.255;
+    case 'ship':
+      return 2 * oneWayKm * 0.015;
   }
 }

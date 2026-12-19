@@ -35,20 +35,24 @@ const air = {
 };
 
 describe('weather helpers', () => {
-  it('picks the next five weekdays', () => {
+  it('picks the next seven days', () => {
     expect(pickNextWeekdays(today).map(toIsoDate)).toEqual([
       '2026-12-21',
       '2026-12-22',
       '2026-12-23',
       '2026-12-24',
       '2026-12-25',
+      '2026-12-26',
+      '2026-12-27',
     ]);
-    expect(pickNextWeekdays(new Date(2026, 11, 16)).map(toIsoDate)).toEqual([
-      '2026-12-16',
-      '2026-12-17',
-      '2026-12-18',
+    expect(pickNextWeekdays(new Date(2026, 11, 21)).map(toIsoDate)).toEqual([
       '2026-12-21',
       '2026-12-22',
+      '2026-12-23',
+      '2026-12-24',
+      '2026-12-25',
+      '2026-12-26',
+      '2026-12-27',
     ]);
   });
 
@@ -60,12 +64,14 @@ describe('weather helpers', () => {
       '2026-12-23',
       '2026-12-24',
       '2026-12-25',
+      '2026-12-26',
+      '2026-12-27',
     ]);
-    expect(week.map((d) => d.rainProb)).toEqual([10, 35, 75, 15, 20]);
-    expect(week.map((d) => d.aqi)).toEqual([92, 118, 64, 88, 168]);
-    expect(week.map((d) => d.tempMax)).toEqual([30, 31, 27, 32, 33]);
-    expect(week.map((d) => d.tempMin)).toEqual([21, 22, 20, 23, 24]);
-    expect(week.map((d) => d.weatherCode)).toEqual([1, 51, 63, 2, 1]);
+    expect(week.map((d) => d.rainProb)).toEqual([10, 35, 75, 15, 20, 40, 30]);
+    expect(week.map((d) => d.aqi)).toEqual([92, 118, 64, 88, 168, 110, 95]);
+    expect(week.map((d) => d.tempMax)).toEqual([30, 31, 27, 32, 33, 29, 28]);
+    expect(week.map((d) => d.tempMin)).toEqual([21, 22, 20, 23, 24, 19, 18]);
+    expect(week.map((d) => d.weatherCode)).toEqual([1, 51, 63, 2, 1, 3, 0]);
     expect(week.every((d) => d.source === 'sample' && d.weekday === week.indexOf(d))).toBe(true);
   });
 
@@ -76,11 +82,12 @@ describe('weather helpers', () => {
     expect(weatherInfo(95, 90)).toEqual({ icon: '⛈️', label: 'Thunderstorm' });
     expect(weatherInfo(45, 20)).toEqual({ icon: '🌫️', label: 'Fog' });
     expect(aqiBand(50)).toEqual({ label: 'Good', tone: 'good' });
-    expect(aqiBand(100)).toEqual({ label: 'Moderate', tone: 'moderate' });
-    expect(aqiBand(150)).toEqual({ label: 'Unhealthy for sensitive groups', tone: 'sensitive' });
-    expect(aqiBand(200)).toEqual({ label: 'Unhealthy', tone: 'unhealthy' });
-    expect(aqiBand(300)).toEqual({ label: 'Very unhealthy', tone: 'very-unhealthy' });
-    expect(aqiBand(301)).toEqual({ label: 'Hazardous', tone: 'very-unhealthy' });
+    expect(aqiBand(100)).toEqual({ label: 'Satisfactory', tone: 'moderate' });
+    expect(aqiBand(150)).toEqual({ label: 'Moderate', tone: 'sensitive' });
+    expect(aqiBand(200)).toEqual({ label: 'Moderate', tone: 'sensitive' });
+    expect(aqiBand(300)).toEqual({ label: 'Poor', tone: 'unhealthy' });
+    expect(aqiBand(301)).toEqual({ label: 'Very poor', tone: 'very-unhealthy' });
+    expect(aqiBand(401)).toEqual({ label: 'Severe', tone: 'very-unhealthy' });
   });
 
   it('parses Open-Meteo payloads with fallbacks', () => {
@@ -91,15 +98,17 @@ describe('weather helpers', () => {
       '2026-12-23',
       '2026-12-24',
       '2026-12-25',
+      '2026-12-26',
+      '2026-12-27',
     ]);
-    expect(week.map((d) => d.aqi)).toEqual([90, 110, 60, 60, 60]);
-    expect(week.map((d) => d.rainProb)).toEqual([10, 20, 70, 20, 30]);
-    expect(week.map((d) => d.tempMax)).toEqual([30, 31, 28, 33, 34]);
+    expect(week.map((d) => d.aqi)).toEqual([90, 110, 60, 60, 60, 60, 60]);
+    expect(week.map((d) => d.rainProb)).toEqual([10, 20, 70, 20, 30, 30, 30]);
+    expect(week.map((d) => d.tempMax)).toEqual([30, 31, null, 33, 34, 34, 34]);
     expect(week.every((d) => d.source === 'live')).toBe(true);
     expect(() => parseOpenMeteo({}, {}, today)).toThrow('Forecast data missing');
   });
 
-  it('loads live data or falls back to the sample week', async () => {
+  it('loads live data or reports an error when unavailable', async () => {
     const fakeFetch = (async (input: RequestInfo | URL) => {
       const url = String(input);
       return { ok: true, json: async () => (url.includes('air-quality-api') ? air : forecast) } as Response;
@@ -113,9 +122,8 @@ describe('weather helpers', () => {
       throw new Error('network down');
     }) as unknown as typeof fetch;
     const offline = await loadWeek(28.6, 77.2, failing);
-    expect(offline.status).toBe('sample');
-    expect(offline.days).toHaveLength(5);
-    expect(offline.days.every((d) => d.source === 'sample')).toBe(true);
+    expect(offline.status).toBe('error');
+    expect(offline.days).toHaveLength(0);
   });
 
   it('geocodes a city and handles missing or failed results', async () => {

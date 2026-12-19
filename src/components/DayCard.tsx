@@ -43,10 +43,10 @@ export default function DayCard({
             <span>{info.label}</span>
           </span>
           <span className="day__weather-meta mono">
-            {weather.tempMax}°C · {weather.rainProb}% rain
+            {weather.tempMax != null ? weather.tempMax : '—'}°C · {weather.rainProb}% rain
           </span>
           <span className={`aqi-chip aqi-chip--${band.tone}`}>
-            AQI {weather.aqi} · {band.label}
+            AQI {weather.aqi != null ? weather.aqi : '—'} · {band.label}
           </span>
         </div>
       </header>

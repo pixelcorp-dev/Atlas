@@ -655,7 +655,7 @@ summary:focus-visible,
 
 .timetable {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   background: var(--surface);
   border: 3px solid var(--ink);
   box-shadow: 5px 5px 0 var(--ink);
@@ -666,9 +666,9 @@ summary:focus-visible,
 .day {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
   min-width: 0;
-  padding: 15px 13px 16px;
+  padding: 20px 18px 22px;
   border-left: 3px solid var(--ink);
   background: var(--surface);
 }
@@ -701,7 +701,7 @@ summary:focus-visible,
   margin: 0;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 1.85rem;
+  font-size: 2.1rem;
   line-height: 1;
   letter-spacing: -0.02em;
 }
@@ -804,7 +804,7 @@ summary:focus-visible,
 .day__mode-name {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 1.35rem;
+  font-size: 1.5rem;
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
@@ -1615,7 +1615,7 @@ input[type='range']:focus-visible {
 
 .week-tape {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   border: 3px solid var(--ink);
   box-shadow: 3px 3px 0 var(--ink);
   background: var(--surface);
@@ -1742,6 +1742,8 @@ input[type='range']:focus-visible {
 .day:nth-child(3) { animation-delay: 100ms; }
 .day:nth-child(4) { animation-delay: 140ms; }
 .day:nth-child(5) { animation-delay: 180ms; }
+.day:nth-child(6) { animation-delay: 220ms; }
+.day:nth-child(7) { animation-delay: 260ms; }
 
 /* ---------- Responsive ---------- */
 
@@ -1771,6 +1773,14 @@ input[type='range']:focus-visible {
   .layout { grid-template-columns: minmax(0, 1.95fr) minmax(280px, 1fr); gap: 30px; }
   .day { padding: 14px 10px 15px; }
   .day__weekday { font-size: 1.34rem; }
+}
+
+@media (max-width: 920px) {
+  .timetable { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; }
+  .day { padding: 16px 14px 18px; }
+  .day__weekday { font-size: 1.5rem; }
+  .day__mode-name { font-size: 1.2rem; }
+  .day__crunch { margin-top: 0; }
 }
 
 @media (max-width: 920px) {
@@ -1877,7 +1887,7 @@ input[type='range']:focus-visible {
   .masthead__title { font-size: 42pt; color: #000; }
   .masthead__title .voyage { color: #000; }
   .masthead__badge { background: #000; color: #fff; box-shadow: none; }
-  .timetable { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .timetable { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   .day { display: flex; flex-direction: column; padding: 8px; border-left: 1px solid #999; background: none !important; animation: none; break-inside: avoid; box-shadow: none; }
   .day:first-child { border-left: 0; }
   .saving__value, .saving--lead .saving__value { color: #000; }
@@ -2062,6 +2072,8 @@ input[type='range']:focus-visible {
 .day[data-day="2"] { background: #ffe6e6; }
 .day[data-day="3"] { background: #eaf7ec; }
 .day[data-day="4"] { background: #f3eaff; }
+.day[data-day="5"] { background: #fff0e0; }
+.day[data-day="6"] { background: #e0f4f4; }
 
 .masthead__title-row {
   border-bottom: 4px solid var(--ink);

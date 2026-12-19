@@ -17,7 +17,7 @@ export default function MathDrawer({ result, corridor, thresholds }: Props) {
       <div className="fold__body">
         <div className="telemetry">
           <div className="tile">
-            <strong>3,125</strong>
+            <strong>{result.evaluated.toLocaleString('en-IN')}</strong>
             <span>schedules evaluated</span>
           </div>
           <div className="tile">
