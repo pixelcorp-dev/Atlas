@@ -33,6 +33,7 @@ export default function MapPicker({ origin, onOriginChange, onDestination }: Pro
   const flagIconRef = useRef<any>(null);
   const onDestinationRef = useRef(onDestination);
   onDestinationRef.current = onDestination;
+  const placeDestinationRef = useRef<(lat: number, lng: number) => void>(() => {});
 
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
@@ -68,7 +69,7 @@ export default function MapPicker({ origin, onOriginChange, onDestination }: Pro
     originMarkerRef.current = originMarker;
 
     map.on('click', (e: any) => {
-      placeDestination(e.latlng.lat, e.latlng.lng);
+      placeDestinationRef.current(e.latlng.lat, e.latlng.lng);
     });
 
     mapRef.current = map;
@@ -116,6 +117,7 @@ export default function MapPicker({ origin, onOriginChange, onDestination }: Pro
     destMarkerRef.current.bindPopup(`Destination · ${km.toFixed(1)} km`).openPopup();
     onDestinationRef.current({ latitude: lat, longitude: lng, distanceKm: Math.round(km * 10) / 10 });
   }
+  placeDestinationRef.current = placeDestination;
 
   async function handleSearch(e: React.FormEvent) {
     e.preventDefault();

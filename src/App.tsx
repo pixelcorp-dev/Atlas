@@ -16,7 +16,15 @@ import { loadWeek, sampleWeek } from './lib/weather';
 import type { Corridor, DayInput, Scenario, WeatherStatus, WeatherThresholds } from './lib/types';
 
 export default function App() {
-  const [location, setLocation] = useState<Corridor>(CORRIDORS[0]);
+  const [location, setLocation] = useState<Corridor>(() => {
+    try {
+      const saved = localStorage.getItem('vv:location');
+      if (saved) return JSON.parse(saved) as Corridor;
+    } catch {
+      // ignore parse errors
+    }
+    return CORRIDORS[0];
+  });
   const [days, setDays] = useState(() => sampleWeek());
   const [weatherStatus, setWeatherStatus] = useState<WeatherStatus>('loading');
   const [crunch, setCrunch] = useState<boolean[]>([false, false, false, true, false]);
@@ -26,7 +34,15 @@ export default function App() {
   const [scenario, setScenario] = useState<Scenario>('live');
     const [adopted, setAdopted] = useState<FrontierPoint | null>(null);
   const [mapOpen, setMapOpen] = useState(false);
-  const [destination, setDestination] = useState<{ latitude: number; longitude: number; distanceKm: number } | null>(null);
+  const [destination, setDestination] = useState<{ latitude: number; longitude: number; distanceKm: number } | null>(() => {
+    try {
+      const saved = localStorage.getItem('vv:destination');
+      if (saved) return JSON.parse(saved);
+    } catch {
+      // ignore parse errors
+    }
+    return null;
+  });
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 920 : true,
   );
@@ -43,6 +59,26 @@ export default function App() {
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('vv:location', JSON.stringify(location));
+    } catch {
+      // ignore storage errors
+    }
+  }, [location]);
+
+  useEffect(() => {
+    try {
+      if (destination) {
+        localStorage.setItem('vv:destination', JSON.stringify(destination));
+      } else {
+        localStorage.removeItem('vv:destination');
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [destination]);
 
   useEffect(() => {
     let cancelled = false;
