@@ -81,7 +81,7 @@ export default function SummaryPanel({
 
       {plan && savings ? (
         <>
-          <div className="summary__board" ref={boardRef} style={{ position: 'relative', overflow: 'hidden' }}>
+          <div style={{ position: 'relative', height: 200, overflow: 'visible' }}>
             <LaserFlow
               surfaceRef={boardRef}
               beamPosition={0.5}
@@ -95,6 +95,7 @@ export default function SummaryPanel({
               theme="dark"
               style={{ position: 'absolute', inset: 0 }}
             />
+            <div ref={boardRef} className="summary__board" style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
             <span className="summary__board-label">Weekly travel time</span>
             <SplitFlapText
               text={boardTime(plan.timeMin)}
@@ -112,6 +113,7 @@ export default function SummaryPanel({
               align="center"
               className="summary__flap"
             />
+            </div>
           </div>
 
           <p className="summary__totals">
