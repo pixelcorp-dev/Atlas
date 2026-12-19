@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import ControlsBar from './components/ControlsBar';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
 import DayCard from './components/DayCard';
 import MathDrawer from './components/MathDrawer';
 import ParetoChart from './components/ParetoChart';
@@ -73,7 +75,7 @@ export default function App() {
     <div className="app">
       <header className="masthead">
         <div className="masthead__meta">
-          <span className="masthead__badge">SS2 · Greener Commute Planner</span>
+          <Badge className="masthead__badge" variant="outline">SS2 · Greener Commute Planner</Badge>
           {dateRange && <span className="masthead__range mono">{dateRange}</span>}
         </div>
         <div className="masthead__title-row">
@@ -166,6 +168,7 @@ export default function App() {
             Weather data by Open-Meteo.com
           </a>
         </span>
+        <Separator orientation="vertical" className="site-footer__sep" />
         <span>CC BY 4.0 · Emission factors: DEFRA 2026 UK proxies</span>
       </footer>
     </div>
