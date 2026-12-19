@@ -1,0 +1,261 @@
+import { useEffect, useRef, useState } from 'react';
+
+interface Props {
+  origin: { latitude: number; longitude: number };
+  onOriginChange?: (origin: { latitude: number; longitude: number }) => void;
+  onDestination: (dest: { latitude: number; longitude: number; distanceKm: number } | null) => void;
+}
+
+interface SearchResult {
+  name: string;
+  latitude: number;
+  longitude: number;
+  admin1?: string;
+}
+
+function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const R = 6371;
+  const toRad = (v: number) => (v * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+export default function MapPicker({ origin, onOriginChange, onDestination }: Props) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<any>(null);
+  const originMarkerRef = useRef<any>(null);
+  const destMarkerRef = useRef<any>(null);
+  const destCoordsRef = useRef<{ lat: number; lng: number } | null>(null);
+  const flagIconRef = useRef<any>(null);
+  const onDestinationRef = useRef(onDestination);
+  onDestinationRef.current = onDestination;
+
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState<SearchResult[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [locating, setLocating] = useState(false);
+
+  // Create map once.
+  useEffect(() => {
+    const L = (window as any).L;
+    if (!L || !containerRef.current) return;
+    if (mapRef.current) return;
+
+    const map = L.map(containerRef.current).setView([origin.latitude, origin.longitude], 12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19,
+    }).addTo(map);
+
+    flagIconRef.current = L.divIcon({
+      className: 'dest-flag',
+      html: '<span style="font-size:24px;line-height:1;">🚩</span>',
+      iconSize: [24, 24],
+      iconAnchor: [12, 24],
+    });
+
+    const originMarker = L.circleMarker([origin.latitude, origin.longitude], {
+      radius: 8,
+      color: '#1c6df5',
+      fillColor: '#1c6df5',
+      fillOpacity: 0.9,
+    }).addTo(map);
+    originMarker.bindPopup('Origin');
+    originMarkerRef.current = originMarker;
+
+    map.on('click', (e: any) => {
+      placeDestination(e.latlng.lat, e.latlng.lng);
+    });
+
+    mapRef.current = map;
+
+    return () => {
+      map.remove();
+      mapRef.current = null;
+      originMarkerRef.current = null;
+      destMarkerRef.current = null;
+      destCoordsRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Update origin marker when origin changes (without recreating map).
+  useEffect(() => {
+    const L = (window as any).L;
+    const map = mapRef.current;
+    if (!L || !map || !originMarkerRef.current) return;
+    originMarkerRef.current.setLatLng([origin.latitude, origin.longitude]);
+    map.setView([origin.latitude, origin.longitude], map.getZoom());
+    originMarkerRef.current.bindPopup('Origin').openPopup();
+    // Recompute destination distance if a destination is set.
+    if (destCoordsRef.current) {
+      const { lat, lng } = destCoordsRef.current;
+      const km = haversineKm(origin.latitude, origin.longitude, lat, lng);
+      if (destMarkerRef.current) {
+        destMarkerRef.current.bindPopup(`Destination · ${km.toFixed(1)} km`);
+      }
+      onDestinationRef.current({ latitude: lat, longitude: lng, distanceKm: Math.round(km * 10) / 10 });
+    }
+  }, [origin.latitude, origin.longitude]);
+
+  function placeDestination(lat: number, lng: number) {
+    const L = (window as any).L;
+    const map = mapRef.current;
+    if (!L || !map) return;
+    if (destMarkerRef.current) {
+      destMarkerRef.current.setLatLng([lat, lng]);
+    } else {
+      destMarkerRef.current = L.marker([lat, lng], { icon: flagIconRef.current }).addTo(map);
+    }
+    destCoordsRef.current = { lat, lng };
+    const km = haversineKm(origin.latitude, origin.longitude, lat, lng);
+    destMarkerRef.current.bindPopup(`Destination · ${km.toFixed(1)} km`).openPopup();
+    onDestinationRef.current({ latitude: lat, longitude: lng, distanceKm: Math.round(km * 10) / 10 });
+  }
+
+  async function handleSearch(e: React.FormEvent) {
+    e.preventDefault();
+    const name = query.trim();
+    if (!name) return;
+    setSearching(true);
+    setResults([]);
+    try {
+      const url = new URL('https://geocoding-api.open-meteo.com/v1/search');
+      url.searchParams.set('name', name);
+      url.searchParams.set('count', '5');
+      url.searchParams.set('language', 'en');
+      url.searchParams.set('format', 'json');
+      const res = await fetch(url.toString());
+      const data = await res.json();
+      const hits = (data.results ?? []).map((r: any) => ({
+        name: r.name,
+        latitude: r.latitude,
+        longitude: r.longitude,
+        admin1: r.admin1,
+      }));
+      setResults(hits);
+    } catch {
+      setResults([]);
+    } finally {
+      setSearching(false);
+    }
+  }
+
+  function handleLocate() {
+    if (!navigator.geolocation) return;
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        if (onOriginChange) onOriginChange({ latitude: lat, longitude: lng });
+        const map = mapRef.current;
+        if (map) map.setView([lat, lng], 13);
+        if (originMarkerRef.current) {
+          originMarkerRef.current.setLatLng([lat, lng]);
+          originMarkerRef.current.bindPopup('You are here').openPopup();
+        }
+        setLocating(false);
+      },
+      () => setLocating(false),
+      { enableHighAccuracy: true, timeout: 10000 },
+    );
+  }
+
+  function clearDestination() {
+    const map = mapRef.current;
+    if (destMarkerRef.current && map) {
+      map.removeLayer(destMarkerRef.current);
+      destMarkerRef.current = null;
+    }
+    destCoordsRef.current = null;
+    onDestinationRef.current(null);
+  }
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div
+        style={{
+          border: '2px solid var(--ink)',
+          borderRadius: 8,
+          padding: 8,
+          background: 'var(--surface)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 8,
+        }}
+      >
+      <form
+        onSubmit={handleSearch}
+        style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}
+      >
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search destination…"
+          style={{ flex: 1, minWidth: 160, padding: '6px 10px', border: '2px solid var(--ink)', borderRadius: 6 }}
+        />
+        <button type="submit" className="btn btn--solid" disabled={searching}>
+          {searching ? '…' : 'Search'}
+        </button>
+        <button type="button" className="btn" onClick={handleLocate} disabled={locating}>
+          {locating ? '…' : '📍 My location'}
+        </button>
+        <button type="button" className="btn" onClick={clearDestination}>
+          Clear
+        </button>
+      </form>
+      {results.length > 0 && (
+        <ul
+          style={{
+            listStyle: 'none',
+            margin: 0,
+            padding: 0,
+            border: '2px solid var(--ink)',
+            borderRadius: 6,
+            background: 'var(--surface)',
+            maxHeight: 180,
+            overflowY: 'auto',
+          }}
+        >
+          {results.map((r, i) => (
+            <li key={i}>
+              <button
+                type="button"
+                onClick={() => {
+                  placeDestination(r.latitude, r.longitude);
+                  const map = mapRef.current;
+                  if (map) map.setView([r.latitude, r.longitude], 13);
+                  setResults([]);
+                  setQuery(r.name);
+                }}
+                style={{
+                  width: '100%',
+                  textAlign: 'left',
+                  padding: '6px 10px',
+                  border: 'none',
+                  background: 'transparent',
+                  cursor: 'pointer',
+                  fontWeight: 600,
+                }}
+              >
+                {r.name}
+                {r.admin1 ? ` · ${r.admin1}` : ''}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      </div>
+      <div
+        ref={containerRef}
+        style={{ width: '100%', height: '360px', borderRadius: '8px', border: '2px solid var(--ink)' }}
+      />
+    </div>
+  );
+}

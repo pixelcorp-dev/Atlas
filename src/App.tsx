@@ -6,7 +6,8 @@ import DayCard from './components/DayCard';
 import MathDrawer from './components/MathDrawer';
 import ParetoChart from './components/ParetoChart';
 import SummaryPanel from './components/SummaryPanel';
-import { CORRIDORS, customCorridor } from './lib/corridors';
+import { CORRIDORS, customCorridor, CUSTOM_ROAD_SPEED_KMH } from './lib/corridors';
+import MapPicker from './components/MapPicker';
 import { DEFAULT_THRESHOLDS } from './lib/modes';
 import { applyScenario, scenarioBlockedModes } from './lib/scenario';
 import { solveWeek, type FrontierPoint } from './lib/solver';
@@ -24,6 +25,8 @@ export default function App() {
   const [thresholds, setThresholds] = useState<WeatherThresholds>(DEFAULT_THRESHOLDS);
   const [scenario, setScenario] = useState<Scenario>('live');
     const [adopted, setAdopted] = useState<FrontierPoint | null>(null);
+  const [mapOpen, setMapOpen] = useState(false);
+  const [destination, setDestination] = useState<{ latitude: number; longitude: number; distanceKm: number } | null>(null);
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 920 : true,
   );
@@ -106,9 +109,54 @@ export default function App() {
         corridors={CORRIDORS}
         location={location}
         weatherStatus={weatherStatus}
-        onPickCorridor={setLocation}
-        onPickPlace={(place) => setLocation(customCorridor(place))}
+        onPickCorridor={(c) => { setLocation(c); setDestination(null); }}
+        onPickPlace={(place) => { setLocation(customCorridor(place)); setDestination(null); }}
       />
+
+      <section className="map-section" aria-label="Destination map">
+        <button
+          type="button"
+          className="btn btn--solid"
+          onClick={() => setMapOpen((v) => !v)}
+        >
+          {mapOpen ? 'Hide map' : 'Set destination on map'}
+        </button>
+        {mapOpen && (
+          <>
+            <p className="hint">
+              {destination
+                ? `Destination set · ${destination.distanceKm} km from ${location.city}. Click the map or search to change.`
+                : `Click the map or search to set a destination.${location.city === 'My location' ? ' You are here.' : ''}`}
+            </p>
+            <MapPicker
+              origin={{ latitude: location.latitude, longitude: location.longitude }}
+              onOriginChange={(o) => {
+                setLocation({
+                  id: 'my-location',
+                  city: 'My location',
+                  name: 'My location (GPS)',
+                  oneWayKm: location.oneWayKm,
+                  latitude: o.latitude,
+                  longitude: o.longitude,
+                  roadSpeedKmh: CUSTOM_ROAD_SPEED_KMH,
+                });
+                setDestination(null);
+              }}
+              onDestination={(d) => {
+                setDestination(d);
+                if (d) {
+                  setLocation((prev) => ({
+                    ...prev,
+                    id: 'map-destination',
+                    name: `${prev.city} → destination`,
+                    oneWayKm: d.distanceKm,
+                  }));
+                }
+              }}
+            />
+          </>
+        )}
+      </section>
 
       <main className="layout">
         <div className="layout__main">
