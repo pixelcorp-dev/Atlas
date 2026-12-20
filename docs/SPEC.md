@@ -1,197 +1,132 @@
-# CommuteMix Specification
+# Verdant Voyage — Today-Only Commute and Monthly Dashboard Specification
 
-**Track:** SS2 — Greener Commute Planner (hackathon problem statement, 24 hours)
 **Status:** Ready for implementation
-**Related docs:** [Research report](research/commutemix-deep-research.md), [Implementation plan](superpowers/plans/2026-12-19-commutemix.md)
-
----
+**Supersedes:** the weekly CommuteMix planner
+**Related docs:** [Pollution-aware navigation concept](research/pollution-aware-navigation.md), [Implementation plan](superpowers/plans/2026-12-20-today-commute-monthly.md)
 
 ## 1. Goal
 
-Build a static web app that plans a five-day (Mon-Fri) commute week. For each day it picks one of five transport modes. It uses live weather and air quality, protects user-marked crunch days, respects a weekly budget and a weekly time limit, and shows the lowest-CO2 week that fits. It also shows the Pareto frontier over time, cost, and CO2.
+Show the user only today's weather and air quality, one best commute option based on real routes and real fares, and a monthly dashboard of CO₂ cut, reduction rate, money saved, distance, and active days. First-time visitors complete a Get Started page, then a setup page with a primary-vehicle dropdown. A privacy policy explains local storage and third-party requests.
 
-## 2. Problem and user
+## 2. Non-goals
 
-- **Brief:** commuters choose routes by travel time only and overlook cost and carbon. The app must compare options on travel time, cost, and carbon emissions.
-- **User:** a student or office worker with a fixed weekday commute of 9-14 km each way who wants to cut cost and carbon without ruining important days.
-- **Positioning:** "Every commute app plans one trip. CommuteMix plans the whole week." The novelty is the integration and the weekly constraint solver, not a new routing or optimization theory.
+- No weekly plan, Mon–Sun list, crunch days, scenarios, weekly budget slider, weekly time slider, or Pareto chart.
+- No backend, accounts, login, database, API keys, analytics, cookies, or dark mode.
+- No fabricated sample weather, sample fares, or invented national statistics.
+- No flight or ship modes.
 
-## 3. Functional requirements
+## 3. Today-only weather
 
-| ID | Requirement |
-|---|---|
-| FR1 | Pick a preset corridor or search any city by name. Presets: Delhi, Mumbai, Bengaluru. |
-| FR2 | Fetch live 5-day weekday weather (rain probability, max/min temperature, WMO code) and US AQI from Open-Meteo, keyless, in the browser. |
-| FR3 | On any fetch failure or timeout, show a fixed sample week and label it "Sample data (offline)". Never show sample data as live. |
-| FR4 | Show five day cards (Mon-Fri) with weather, rain chance, AQI band, chosen mode, time, cost, CO2, notes, and a crunch toggle. |
-| FR5 | Weekly budget slider and extra weekly time slider. |
-| FR6 | Adjustable weather rules: rain block %, AQI block, heat block C. Defaults 50, 150, 38. |
-| FR7 | Scenario buttons: Rainstorm, AQI spike, Metro strike (Wednesday), Heatwave, Live weather. |
-| FR8 | Exact solver over all 3,125 weekly schedules. Show best week totals and savings against "solo cab every day". |
-| FR9 | Pareto frontier chart over weekly time, cost, and CO2. Click a dot to adopt that week; a button returns to the best week. |
-| FR10 | Math drawer with solver telemetry, factor table, fare/time models, and weather rules. |
-| FR11 | Open-Meteo CC BY 4.0 attribution link visible next to weather data. |
-| FR12 | Keyboard-operable controls, visible focus, WCAG AA text contrast (4.5:1), readable on a phone width and on a projector. |
+- `DayWeather` holds `date`, `rainProb`, `tempMax`, `tempMin`, `aqi`, `pm25`, `weatherCode`, and `source: 'live'`. Every value except `date` and `source` can be `null`.
+- Open-Meteo forecast request: `forecast_days=1`, `timezone=auto`, `daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code`.
+- Open-Meteo air request: `forecast_days=1`, `timezone=auto`, `current` and `hourly` for `us_aqi,pm2_5,pm10,nitrogen_dioxide,sulphur_dioxide,carbon_monoxide,ozone`.
+- AQI uses CPCB breakpoints from current pollutant concentrations, converted to sub-indices and taking the maximum. Carbon monoxide is converted from µg/m³ to mg/m³. If CPCB cannot be computed, use US AQI from the same current/hourly data. If neither exists, AQI is `null`.
+- If current air data is missing, use hourly data for the same date only (09:00, 12:00, 15:00, then the first entry for that date). Never borrow another date.
+- Missing temperature, rain, weather code, AQI, or PM2.5 stays `null`. UI shows "Unavailable" or "—".
+- Any fetch failure or timeout returns `{ weather: null, status: 'error' }`. There is no sample fallback.
+- Timeout: 7000 ms. Show the Open-Meteo CC BY 4.0 link where weather or AQI appears.
 
-## 4. Non-goals
+## 4. Modes and safety
 
-- No backend, accounts, login, database, or analytics.
-- No AI or randomness in the solver.
-- No map, live traffic routing, timetable pull, or turn-by-turn directions.
-- No dark mode.
-- No commercial use. Open-Meteo free host is non-commercial only.
-- No payment or booking.
+Five modes in tie-break order: `walk`, `cycle`, `bus`, `metro`, `cab`.
 
-## 5. Domain model (exact values)
+| Mode | Label | Icon | kg CO₂/passenger-km | Active |
+|---|---|---|---:|---|
+| walk | Walk | 🚶 | 0 | yes |
+| cycle | Cycle | 🚲 | 0 | yes |
+| bus | Bus | 🚌 | 0.10151 | no |
+| metro | Metro | 🚇 | 0.01549 | no |
+| cab | Car / taxi | 🚕 | 0.16152 | no |
 
-### 5.1 Modes
+- Emission factors are DEFRA 2026 UK proxies. Round-trip CO₂ is `round3(2 × one-way km × factor)`.
+- Safety defaults: `{ rainBlockProb: 50, aqiBlock: 150, heatBlockC: 38 }`.
+- Active block order: missing rain, rain ≥ threshold, missing AQI, AQI ≥ threshold, missing temperature, heat ≥ threshold, cold ≤ 5°C. Block messages are exact:
+  - `Rain forecast unavailable — active travel blocked`
+  - `Rain {rainProb}% — unsafe to walk or cycle`
+  - `Air quality unavailable — active travel blocked`
+  - `AQI {aqi} — unhealthy to breathe hard`
+  - `Temperature unavailable — active travel blocked`
+  - `Heat {tempMax}°C — heat risk`
+  - `Cold {tempMax}°C — icy risk`
 
-`MODE_IDS = ['cab', 'carpool', 'metro', 'bus', 'active']` in that order. This order is the base-5 digit order for the solver.
+## 5. Verified fares
 
-| ModeId | Label | Icon | isActive | isRoad | CO2 kg/passenger-km | Detour | Occupancy |
-|---|---|---|---|---:|---:|---:|
-| cab | Solo Cab / Car | 🚕 | false | true | 0.16152 | 1.0 | 1 |
-| carpool | Carpool (2 riders) | 🚗 | false | true | 0.16152 | 1.08 | 2 |
-| metro | Metro / Rail | 🚇 | false | false | 0.01549 | 1.0 | 1 |
-| bus | City Bus | 🚌 | false | true | 0.10151 | 1.0 | 1 |
-| active | Walk / Cycle | 🚲 | true | false | 0 | 1.0 | 1 |
+Fares come only from `src/data/fares.ts` or a provider response. Each quote includes amount, operator, source URL, and verification date `2026-12-20`. Walking and cycling cost ₹0.
 
-All values are per day, round trip (2 legs).
+| City | Mode | Operator | One-way adult fare |
+|---|---|---|---|
+| Delhi | bus | DTC ordinary city bus | ≤4 km ₹5; >4–10 ₹10; >10 ₹15 |
+| Delhi | metro | Delhi Metro (DMRC) | Mon–Sat: 0–2 ₹10; 2–5 ₹20; 5–12 ₹30; 12–21 ₹40; 21–32 ₹50; >32 ₹60. Sunday: 0–2 ₹10; 2–5 ₹10; 5–12 ₹20; 12–21 ₹30; 21–32 ₹40; >32 ₹50 |
+| Delhi | cab | Delhi AC taxi | first 1 km ₹40, then ₹20/km |
+| Mumbai | bus | BEST non-AC bus | ≤5 ₹10; ≤10 ₹15; ≤15 ₹20; ≤20 ₹30; +₹5 per 5 km through 50 (max ₹60); beyond 50 km ₹60 + ₹5 × ceil((km − 50)/5) |
+| Mumbai | cab | Mumbai black-and-yellow taxi (non-AC) | first 1.5 km ₹33, then ₹21.90/km |
 
-### 5.2 Fares and speeds
+- Round each one-way fare to the nearest rupee. Round-trip fare is `2 ×` the rounded one-way fare.
+- Delhi Metro journey time and fare may come from the DMRC API response. Its fare is one-way and is doubled for the round trip.
+- No fare table exists for Mumbai metro or for other cities. Paid modes without a verified quote are excluded.
 
-- `delhiMetroFare(km)`: km <= 2 -> 11; <= 5 -> 21; <= 12 -> 32; <= 21 -> 43; <= 32 -> 54; else 64.
-- `delhiBusFare(km)`: km <= 4 -> 5; <= 10 -> 10; else 15.
-- Petrol price 102.12 Rs/L; car efficiency 15 km/L; carpool occupants 2.
-- Metro line-haul 35 km/h; bus 18 km/h; cycle 15 km/h.
-- Corridor road speed (peak): Delhi 19, Mumbai 15, Bengaluru 13, custom 18 km/h.
+## 6. Real routing providers
 
-### 5.3 Base time (minutes per day, unrounded)
+- OSRM at `routing.openstreetmap.de`: `routed-car`, `routed-bike`, `routed-foot`. Request `steps=true`, `overview=full`, `geometries=geojson`; `alternatives=0` for car and `alternatives=2` for bike and foot. Timeout 8000 ms. Parse distance in km, duration in minutes, geometry, step midpoints, and step names. If no route, throw `No route found`.
+- Bus: Reclaim Transit API `https://api.reclaim.city/transit/v1/plan` with `system=delhi|mumbai`, `from=lat,lon`, `to=lat,lon`, `time=HH:MM` in Asia/Kolkata. Use the `Best` option. Summary joins bus numbers with ` → `. Timeout 10000 ms. Failure or no journey returns `null`.
+- Delhi Metro: DMRC API `https://dmrc-rest-api.vercel.app/api/v2/journeys/plan` with nearest station codes from `src/data/dmrc-stations.json`, generated by `scripts/build-dmrc-stations.mjs`. Only use metro when both nearest stations are within 3 km of origin/destination. Require `service_available === true`. Timeout 10000 ms. Failure returns `null`.
+- Overpass: one query with `way(around:25,lat,lon)["highway"]` for sampled route points, `out tags geom`. Try `overpass-api.de`, then `overpass.kumi.systems`. Missing road class uses multiplier 1.00. Failure returns multipliers of 1 and `available: false`. Timeout 9000 ms.
+- Public OSRM and Overpass services are best-effort. Cache OSRM results for 10 minutes in memory.
 
-| Mode | Formula |
-|---|---|
-| cab | `2 * ((km / roadSpeedKmh) * 60) + 10` |
-| carpool | `2 * ((km * 1.08 / roadSpeedKmh) * 60) + 14` |
-| metro | `2 * ((km / 35) * 60 + 14)` |
-| bus | `2 * ((km / 18) * 60 + 14)` |
-| active | `2 * ((km / 15) * 60)` |
+## 7. Pollution-aware active routing
 
-### 5.4 Base cost (Rs per day, unrounded)
+- Road multipliers: `trunk`/`primary` 1.45; `secondary` 1.20; `tertiary`/`unclassified` 1.00; `residential`/`living_street` 0.80; `cycleway`/`footway`/`path`/`park` 0.65; unknown/null 1.00.
+- Ventilation rates (m³/min): walk 0.015; cycle 0.035. No slope adjustment.
+- Sample each route geometry at up to 20 evenly spaced points. Inhaled dose: `pm25 × mean(multipliers) × ventilation × durationMin`.
+- Fastest route is the first OSRM route. Consider alternative routes with `durationMin ≤ fastest.durationMin × 1.25`. Pick the lowest dose; ties go to lower duration.
+- Suppress the detour and keep the fastest route when the dose cut is under 10% or the fastest dose is 0.
+- If PM2.5 is null, there is only one route, or Overpass is unavailable, return the fastest route with `confidence: 'fastest-only'` and `doseUg: null`.
+- Otherwise return `confidence: 'road-type-model'`, `reductionPct = round1((1 − bestDose / fastestDose) × 100)`, and `extraMin = round1(best.durationMin − fastest.durationMin)`.
+- The math drawer states that PM2.5 is a regional Open-Meteo grid value, not a street sensor, and that ventilation uses flat rates without slope.
 
-| Mode | Formula |
-|---|---|
-| cab | `2 * (40 + 20 * max(0, km - 1))` |
-| carpool | `2 * (km * 1.08) * (102.12 / 15) / 2` |
-| metro | `2 * delhiMetroFare(km)` |
-| bus | `2 * delhiBusFare(km)` |
-| active | `0` |
+## 8. Best-option rule
 
-### 5.5 Base CO2 (kg per day, unrounded)
+- Distance limits: walk ≤ 3 km one-way; cycle ≤ 15 km one-way; bus, metro, and cab any positive distance.
+- To avoid unnecessary requests, fetch foot routes only when straight-line distance ≤ 4.5 km and bike routes only when ≤ 22.5 km.
+- A paid option needs a fare quote. Active options need today's weather and no active block reason.
+- Round trips: option duration is `2 × one-way duration`; fare is `2 × one-way fare`; CO₂ is `round3(2 × one-way km × factor)`.
+- Fastest = lowest duration. Green window = options within `fastest + 15 minutes`.
+- Best = lowest CO₂ in the green window; tie-break lower fare, lower duration, primary mode first, then mode order `walk, cycle, bus, metro, cab`.
+- Baseline cab CO₂ is `round3(2 × best one-way km × 0.16152)`. Baseline cab fare is the usable cab option's quote, or `null`.
+- Savings: CO₂ = `round3(max(0, baseline CO₂ − best CO₂))`; fare = `round2(max(0, baseline fare − best fare))` or `null`.
+- Show only the best option in the UI.
 
-| Mode | Formula |
-|---|---|
-| cab | `2 * km * 0.16152` |
-| carpool | `2 * km * 0.16152 * 1.08 / 2` |
-| metro | `2 * km * 0.01549` |
-| bus | `2 * km * 0.10151` |
-| active | `0` |
+## 9. Monthly dashboard
 
-### 5.6 Corridors
+- Each time a recommendation is ready, save or replace today's local-date entry in `vv:trips`.
+- Entry fields: date, one-way distance km, mode, round-trip duration, round-trip fare (or null), round-trip cab fare (or null), round-trip CO₂, round-trip cab CO₂, exposure dose (or null).
+- Month summary for `YYYY-MM`: entries whose date starts with that month, sorted ascending. Total distance is round trip (`2 × one-way km`, 1 decimal). CO₂ totals and saved CO₂ are 3 decimals. Reduction percent = `Math.round((saved / cabCO₂) × 100)`, or 0 when cab CO₂ is 0. Money saved sums `max(0, cabFare − fare)` where both are non-null, rounded to 2 decimals. Active days count walk and cycle.
+- Dashboard tiles: Distance, CO₂ cut, Reduction, Money saved. Show active-mode days and that values come from the best option saved each day the app was opened. Empty state: "No trips logged this month yet."
 
-| id | city | name | oneWayKm | latitude | longitude | roadSpeedKmh |
-|---|---|---|---:|---:|---:|---:|
-| delhi-cp-noida | Delhi NCR | Connaught Place ↔ Noida Sec 62 | 14 | 28.6315 | 77.2167 | 19 |
-| mumbai-andheri-bkc | Mumbai | Andheri ↔ BKC | 9 | 19.1136 | 72.8697 | 15 |
-| bengaluru-whitefield | Bengaluru | Whitefield ↔ MG Road | 12 | 12.9716 | 77.5946 | 13 |
+## 10. Onboarding and privacy
 
-Custom city: `id: 'custom'`, `city: place.name`, `name: "{name}{', ' + admin1 if present} — 12 km default"`, `oneWayKm: 12`, latitude/longitude from place, `roadSpeedKmh: 18`.
+- Local storage keys: `vv:profile`, `vv:location`, `vv:destination`, `vv:trips`. All access is wrapped in `try/catch`.
+- No profile: show the Get Started page with a short privacy summary, "Read privacy policy", and "Get started".
+- Get Started opens the setup page: heading "Set up your commute", label "Primary vehicle", a `<select>` with Walking, Cycling, Bus, Metro, Car / taxi, a placeholder "Choose one", and "Start using Verdant Voyage" disabled until a choice is made.
+- Saving the profile stores `{ primaryMode, onboardedAt }` in `vv:profile` and opens the main app. Later visits skip onboarding.
+- Privacy policy page sections: what stays in the browser, what leaves the browser, what is not collected, how to delete data, and data-source links.
+- Primary mode only breaks exact recommendation ties.
 
-### 5.7 Weather thresholds
+## 11. Data honesty and attribution
 
-```ts
-interface WeatherThresholds { rainBlockProb: number; aqiBlock: number; heatBlockC: number; }
-DEFAULT_THRESHOLDS = { rainBlockProb: 50, aqiBlock: 150, heatBlockC: 38 };
-CRUNCH_SLACK_MIN = 8;
-```
+- Never show sample data as live. Missing weather, routes, or fares show "Unavailable" or omit the mode.
+- Show source links for fares and weather. Footer links: Open-Meteo, OpenStreetMap, OSRM, Reclaim Transit API, DMRC API, Overpass API, and the privacy policy.
+- No AI, no randomness. All choices are deterministic.
 
-Blocked-today modes passed to the solver (strike): metro on weekday index 2 (Wednesday) only.
+## 12. Acceptance criteria
 
-## 6. Day-cell rules (`buildDayTable`)
-
-Inputs: `oneWayKm`, `roadSpeedKmh`, `weather`, `blockedModes = []`, `thresholds = DEFAULT_THRESHOLDS`.
-
-1. Compute base time, cost, CO2 for each mode from section 5.
-2. If `blockedModes` includes the mode: cell is `blocked: true`, keep base values, note is `'Metro strike — service unavailable'` for metro, otherwise `'{label} unavailable today'`. No further rule runs for that cell.
-3. Active mode, otherwise:
-   - `rainProb >= thresholds.rainBlockProb` -> blocked, note `Rain {rainProb}% — unsafe to walk or cycle`
-   - `aqi >= thresholds.aqiBlock` -> blocked, note `AQI {aqi} — unhealthy to breathe hard`
-   - `tempMax >= thresholds.heatBlockC` -> blocked, note `Heat {tempMax}°C — heat risk`
-   - `tempMax <= 5` -> blocked, note `Cold {tempMax}°C — icy risk`
-   - If not blocked: `rainProb >= 25` -> time x 1.15, note `Damp roads +15% time`; `aqi >= 100` -> time x 1.08, note `Poor air +8% time`.
-4. Road modes (cab, carpool, bus) when not strike-blocked:
-   - `rainProb >= 60` -> time x 1.25, note `Heavy rain +25% road time`
-   - else `rainProb >= 30` -> time x 1.12, note `Rain +12% road time`
-5. Metro: no weather penalty.
-6. Rounding: `timeMin` 1 decimal, `cost` 2 decimals, `co2Kg` 3 decimals. Blocked cells keep base values, rounded.
-
-Notes are in the order listed above. Cost and CO2 are not changed by weather.
-
-## 7. Solver semantics (`solveWeek`)
-
-Inputs: corridor `{ oneWayKm, roadSpeedKmh }`, `days: DayInput[5]`, `budget`, `extraMinutes`, `thresholds?`, `crunchSlackMin?` (default 8), `now?`.
-
-1. Build `dayTables` (5 arrays of 5 cells, in `MODE_IDS` order).
-2. `dayFastestMin[d]` = minimum time among not-blocked cells for day d, else `Infinity`. Allowed cell on day d: not blocked, and if `days[d].crunch`, `timeMin <= dayFastestMin[d] + crunchSlackMin + 1e-9`.
-3. Enumerate `code = 0..3124`. For day `d = 0..4`, mode index = `floor(code / 5**d) % 5`, mode id = `MODE_IDS[index]`. The digit order means day 0 changes fastest. Skip a schedule if any day's mode is not allowed, or if weekly cost > budget + 1e-6.
-4. Sum cells; round totals: time 1 decimal, cost 2 decimals, CO2 3 decimals. Every combination is checked, so `evaluated` is always 3125.
-5. If no candidate: return `best: null`, `feasibleCount: 0`, `frontier: []`, `fastestFeasible: null`, `maxAllowedTime: null`, `infeasibleReason: 'No weekly plan fits a budget of ₹{Math.round(budget)}. Raise the budget to unlock a schedule.'`.
-6. `fastestFeasible` = candidate with lowest time; ties by lowest cost, then lowest CO2.
-7. `maxAllowedTime = round1(fastestFeasible.timeMin + max(0, extraMinutes))`.
-8. `feasible` = candidates with `timeMin <= maxAllowedTime + 1e-9`.
-9. `frontier = paretoFrontier(feasible)`, sorted by `co2Kg` asc, then `cost` asc, then `timeMin` asc. `best = frontier[0]`.
-10. `elapsedMs` = rounded to 2 decimals from `now()` delta.
-11. `paretoFrontier(points)`: dedupe by key `cost.toFixed(2)|co2Kg.toFixed(3)|timeMin.toFixed(1)` (keep first); a point is removed if another point is `<=` in all three and `<` in at least one.
-
-## 8. Weather, geocoding, scenarios
-
-- `pickNextWeekdays(today)`: next 5 dates that are Monday-Friday, starting from today (local time), scanning at most 7 days.
-- Forecast request: `https://api.open-meteo.com/v1/forecast` with `latitude`, `longitude`, `daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code`, `forecast_days=7`, `timezone=auto`.
-- Air request: `https://air-quality-api.open-meteo.com/v1/air-quality` with `latitude`, `longitude`, `hourly=us_aqi`, `forecast_days=7`, `timezone=auto`.
-- Geocoding request: `https://geocoding-api.open-meteo.com/v1/search` with `name`, `count=1`, `language=en`, `format=json`.
-- Timeout 7000 ms via `AbortController`. HTTP non-OK throws.
-- `parseOpenMeteo(forecast, air, today)`: throws `Error('Forecast data missing')` when `forecast.daily.time` is missing or empty. For each of the 5 weekdays: find the daily index by ISO date, else `min(i, len-1)`; rain default 20, tempMax default 28, tempMin default 20, weatherCode default 0; AQI from hourly: try `T09:00`, `T12:00`, `T15:00`, then the first non-null value of that date, else 60. Clamp rain to 0-100. Round temps and AQI. `source: 'live'`.
-- `loadWeek(lat, lon, fetchImpl?, timeoutMs?)` returns `{ days, status: 'live' | 'sample' }`. Any thrown error returns `{ days: sampleWeek(), status: 'sample' }`.
-- `sampleWeek(today = new Date())`: dates from `pickNextWeekdays(today)`, `source: 'sample'`:
-  - rainProb `[10, 35, 75, 15, 20]`
-  - aqi `[92, 118, 64, 88, 168]`
-  - tempMax `[30, 31, 27, 32, 33]`
-  - tempMin `[21, 22, 20, 23, 24]`
-  - weatherCode `[1, 51, 63, 2, 1]`
-- Scenarios (`applyScenario`): `rainstorm` sets all days `rainProb: 85, weatherCode: 63`; `aqi` sets all days `aqi: 185`; `heat` sets all days `tempMax: 41`; `live` and `strike` return days as-is. `scenarioBlockedModes(scenario, weekday)`: `['metro']` when `strike` and weekday === 2, else `[]`.
-
-## 9. UI and copy
-
-- **Header:** "CommuteMix", tagline "Plan your whole commute week.", badge "SS2 · Greener Commute Planner".
-- **Controls bar:** preset pills, city search form (placeholder "Try any city — e.g. Pune", button "Go"), weather status chip: "Fetching live weather…" / "Live forecast · {city}" / "Sample data (offline)". City search error: "City not found. Check the spelling and try again." or "Lookup failed. Check your connection, or pick a preset." Hint: "Typed cities use a 12 km commute. Presets use real corridor lengths."
-- **Day card:** weekday label, short date ("21 Dec"), weather icon and label, "30°C · 10% rain", AQI band chip, chosen mode icon and label, three stats (time, cost, CO2), note line, blocked-active line when active is blocked ("🚲 Cycle blocked — {first note}"), crunch button with `aria-pressed` and text "Crunch day", crunch hint "Speed protected: within 8 min of the day's fastest mode".
-- **Summary panel:** plan totals line "Your week: {duration} · {cost} · {co2}". Three tiles: "CO2 cut {pct}%", "Money saved {money}/wk", "Time vs cab {signed min}/day". Infeasible: show `infeasibleReason` and "Try a higher budget or press Live weather." Adopted state: "Adopted from frontier" plus "Back to best" button.
-- **Sliders:** "Weekly budget" range 300-6000 step 50, default 1200, value shown as "₹1,200". "Extra weekly time" range 0-240 step 5, default 40, value shown as "+40 min".
-- **Weather rules panel** (`<details>` titled "Weather rules (design defaults)"): rain block 20-80 step 5; AQI block 100-250 step 10; heat block 30-45 step 1. Footnote: "Defaults follow EPA AQI and NWS heat guidance. These are design rules, not official safety limits."
-- **Scenario buttons:** "Rainstorm", "AQI spike", "Metro strike", "Heatwave", and "Live weather" when a scenario is active.
-- **Pareto chart:** title "Time vs CO2 frontier", caption "Each dot is a non-dominated week. Colour shows weekly cost (green = low, amber = high). Click a dot to adopt it." Axes: weekly time (min) on x, weekly CO2 (kg) on y. Best dot has a ring and label "Best".
-- **Math drawer** (`<details>` "Inspect the solver math"): tiles "3,125 schedules evaluated", "{feasibleCount} feasible", "{frontier.length} on frontier", "{elapsedMs} ms". Factors table, weather rules list, attribution link.
-- **Footer:** `<a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>` + "CC BY 4.0 · Emission factors: DEFRA 2026 UK proxies".
-- **Formatting:** currency `₹` + `toLocaleString('en-IN')` rounded; duration "6h 56m" or "45 min"; CO2 2 decimals under 10 kg, 1 decimal at 10 kg or more; signed minutes use the minus sign "−"; dates via `en-GB` short day-month ("21 Dec").
-- **Default state:** corridor `delhi-cp-noida`, budget 1200, extraMinutes 40, crunch `[false, false, false, true, false]`, scenario `live`, thresholds default. Adopted point resets to null whenever corridor, effective weather, crunch, budget, extraMinutes, thresholds, or scenario changes.
-
-## 10. Acceptance criteria
-
-1. `npm test` passes all unit tests; `npm run build` passes with TypeScript strict.
-2. Default Delhi live or sample state shows a feasible week with best plan = 1 active day + 4 metro days when sample weather is used.
-3. Rainstorm blocks active travel on all five days; the best week uses no active day.
-4. Budget 20 with rainstorm shows the infeasible message and no day plan; the app does not crash.
-5. Unknown city shows the error message and keeps the previous corridor and plan.
-6. With network blocked, the app loads the sample week and shows the "Sample data (offline)" badge.
-7. Clicking a frontier dot adopts that week; changing any input clears the adoption.
-8. Keyboard-only use can reach search, presets, crunch buttons, sliders, scenario buttons, chart dots, and the two `<details>` panels. Text contrast meets 4.5:1.
-9. The Open-Meteo attribution link is visible where weather data is shown.
+1. `npm test`, `npm run typecheck`, and `npm run build` pass.
+2. No weekly list, solver, Pareto chart, crunch controls, scenarios, budget slider, or weekly summary remains.
+3. First visit shows Get Started and privacy policy; Get Started shows the primary-vehicle dropdown; the choice persists after reload.
+4. Today card shows only today's date and live values; network failure shows no fake numbers.
+5. High AQI, rain, heat, cold, or missing weather blocks active modes and picks the best remaining option.
+6. A Delhi NCR destination shows one best mode with a real route time, fare source link, CO₂, and savings versus a solo cab.
+7. Cities without a fare table show only walk and cycle options, never a guessed bus, metro, or taxi fare.
+8. Active routes use the pollution model when PM2.5 and road classes exist; otherwise they keep the fastest route and say so.
+9. Monthly dashboard shows the current month's distance, CO₂ cut, reduction percent, money saved, and active-mode days, and survives reload.
+10. Keyboard-only use reaches onboarding, privacy policy, setup, city controls, map controls, destination search, and the CO₂ impact dialog.

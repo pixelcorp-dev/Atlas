@@ -1,23 +1,37 @@
-export type ModeId = 'cab' | 'carpool' | 'metro' | 'bus' | 'active' | 'flight' | 'ship';
-export type Scenario = 'live' | 'rainstorm' | 'aqi' | 'strike' | 'heat';
-export type DataSource = 'live' | 'sample';
+export type ModeId = 'walk' | 'cycle' | 'bus' | 'metro' | 'cab';
+export type PrimaryMode = ModeId;
+export type FareCity = 'delhi' | 'mumbai';
 export type WeatherStatus = 'loading' | 'live' | 'error';
 
+export interface LatLng {
+  latitude: number;
+  longitude: number;
+}
+
 export interface DayWeather {
-  weekday: number;
   date: string;
-  rainProb: number;
+  rainProb: number | null;
   tempMax: number | null;
   tempMin: number | null;
   aqi: number | null;
-  weatherCode: number;
-  source: DataSource;
+  pm25: number | null;
+  weatherCode: number | null;
+  source: 'live';
 }
 
-export interface DayInput {
-  weather: DayWeather;
-  crunch: boolean;
-  blockedModes: ModeId[];
+export interface Corridor {
+  id: string;
+  city: string;
+  name: string;
+  latitude: number;
+  longitude: number;
+  fareCity: FareCity | null;
+}
+
+export interface Destination {
+  latitude: number;
+  longitude: number;
+  label: string;
 }
 
 export interface WeatherThresholds {
@@ -26,19 +40,72 @@ export interface WeatherThresholds {
   heatBlockC: number;
 }
 
-export interface Corridor {
-  id: string;
-  city: string;
-  name: string;
-  oneWayKm: number;
-  latitude: number;
-  longitude: number;
-  roadSpeedKmh: number;
-}
-
 export interface GeoPlace {
   name: string;
   latitude: number;
   longitude: number;
   admin1?: string;
+}
+
+export interface FareQuote {
+  amount: number;
+  operator: string;
+  sourceUrl: string;
+  verifiedOn: string;
+}
+
+export interface RouteStep {
+  distanceKm: number;
+  durationMin: number;
+  midpoint: LatLng;
+  name: string;
+}
+
+export interface RouteResult {
+  distanceKm: number;
+  durationMin: number;
+  geometry: { type: 'LineString'; coordinates: [number, number][] };
+  steps: RouteStep[];
+}
+
+export interface TransitJourney {
+  mode: 'bus' | 'metro';
+  durationMin: number;
+  distanceKm: number;
+  summary: string;
+  fareQuote: FareQuote | null;
+}
+
+export interface ExposureResult {
+  route: RouteResult;
+  doseUg: number | null;
+  fastestDoseUg: number | null;
+  reductionPct: number;
+  extraMin: number;
+  confidence: 'road-type-model' | 'fastest-only';
+}
+
+export interface ModeOption {
+  mode: ModeId;
+  distanceKm: number;
+  durationMin: number;
+  fareQuote: FareQuote | null;
+  co2KgRoundTrip: number;
+  exposure: ExposureResult | null;
+  route: RouteResult | null;
+  summary: string;
+}
+
+export interface Recommendation {
+  best: ModeOption;
+  baseline: { co2Kg: number; fare: number | null };
+  savedCo2Kg: number;
+  savedFare: number | null;
+  evaluatedModes: ModeId[];
+  blocked: { mode: ModeId; reason: string }[];
+}
+
+export interface UserProfile {
+  primaryMode: PrimaryMode;
+  onboardedAt: string;
 }
