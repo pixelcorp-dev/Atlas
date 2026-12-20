@@ -360,7 +360,7 @@ export default function App() {
       <header className="masthead">
         <div className="masthead__meta">
           <span className="masthead__badge">SS2 · Greener Commute Planner</span>
-          <span className="masthead__badge">🪙 {greenCoins} green coins</span>
+          <span className="masthead__badge" style={{ background: '#16a34a', color: '#fff' }}>🪙 {greenCoins} green coins</span>
         </div>
         <div className="masthead__title-row">
           <img
