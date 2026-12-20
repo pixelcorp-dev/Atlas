@@ -30,9 +30,9 @@ const AQI_BANDS = [
   { max: 50, label: 'Good', tone: 'good', mapColor: '#bae6fd' },
   { max: 100, label: 'Satisfactory', tone: 'moderate', mapColor: '#7dd3fc' },
   { max: 200, label: 'Moderate', tone: 'sensitive', mapColor: '#fde047' },
-  { max: 300, label: 'Poor', tone: 'unhealthy', mapColor: '#fb923c' },
-  { max: 400, label: 'Very poor', tone: 'very-unhealthy', mapColor: '#ef4444' },
-  { max: Infinity, label: 'Severe', tone: 'very-unhealthy', mapColor: '#991b1b' },
+  { max: 300, label: 'Poor', tone: 'unhealthy', mapColor: '#ef4444' },
+  { max: 400, label: 'Very poor', tone: 'very-unhealthy', mapColor: '#b91c1c' },
+  { max: Infinity, label: 'Severe', tone: 'very-unhealthy', mapColor: '#7f1d1d' },
 ] as const satisfies readonly {
   max: number;
   label: string;

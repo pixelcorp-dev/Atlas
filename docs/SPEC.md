@@ -23,7 +23,7 @@ Show the user only today's weather and air quality, one best commute option base
 - AQI uses CPCB breakpoints from current pollutant concentrations, converted to sub-indices and taking the maximum. Carbon monoxide is converted from µg/m³ to mg/m³. Decimal concentrations in a table gap use the next band's lower concentration bound; negative or non-finite values are ignored. US AQI is never mixed with CPCB bands. If CPCB cannot be computed, AQI is `null`.
 - If current air data is missing, use hourly data for the same date only (09:00, 12:00, 15:00, then the first entry for that date). Never borrow another date.
 - Missing temperature, rain, weather code, AQI, or PM2.5 stays `null`. UI shows "Unavailable" or "—".
-- AQI map palette: Good ≤50 `#bae6fd`; Satisfactory ≤100 `#7dd3fc`; Moderate ≤200 `#fde047`; Poor ≤300 `#fb923c`; Very poor ≤400 `#ef4444`; Severe >400 `#991b1b`. Low AQI is light blue; high AQI is red.
+- AQI map palette: Good ≤50 `#bae6fd`; Satisfactory ≤100 `#7dd3fc`; Moderate ≤200 `#fde047`; Poor ≤300 `#ef4444`; Very poor ≤400 `#b91c1c`; Severe >400 `#7f1d1d`. Low AQI is light blue; high AQI (Poor and above) is red.
 - AQI map grid: 4×4 cells around origin and destination bounds, padded by 20% of each span with at least 0.05° padding. Open-Meteo grid values are estimates, not street sensors.
 - Any fetch failure or timeout returns `{ weather: null, status: 'error' }`. There is no sample fallback.
 - Timeout: 7000 ms. Show the Open-Meteo CC BY 4.0 link where weather or AQI appears.

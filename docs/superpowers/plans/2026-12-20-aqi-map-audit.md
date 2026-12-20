@@ -17,7 +17,7 @@
 - All trip values are round trip: `2 × one-way`. One-way distance must be labeled "each way" or "one way".
 - Mode tie-break order: `['walk', 'cycle', 'bus', 'metro', 'cab']`. Preference breaks ties only after CO₂, fare, and duration are equal; it never overrides the best option.
 - Local storage keys stay `vv:profile`, `vv:location`, `vv:destination`, `vv:trips`. Keep the stored field name `primaryMode` for profile compatibility; all user-facing copy says "Preferred vehicle" / "preference".
-- AQI map palette: Good ≤50 `#bae6fd`; Satisfactory ≤100 `#7dd3fc`; Moderate ≤200 `#fde047`; Poor ≤300 `#fb923c`; Very poor ≤400 `#ef4444`; Severe >400 `#991b1b`. Low AQI is light blue; high AQI is red.
+- AQI map palette: Good ≤50 `#bae6fd`; Satisfactory ≤100 `#7dd3fc`; Moderate ≤200 `#fde047`; Poor ≤300 `#ef4444`; Very poor ≤400 `#b91c1c`; Severe >400 `#7f1d1d`. Low AQI is light blue; high AQI (Poor and above) is red.
 - AQI grid: 4×4 cells, 20% padding around origin/destination bounds, minimum padding 0.05° latitude and longitude. Open-Meteo grid estimates are not street sensors and must be labeled as estimates.
 - Active routes use area PM2.5 from the grid when every sampled point resolves; otherwise they fall back to the regional Open-Meteo PM2.5 value with road multipliers, and otherwise to fastest-only. No mixed claim.
 - Do not push or deploy. Use conventional local commits only.
@@ -362,8 +362,9 @@ it('finds the nearest grid PM2.5 and maps colors from light blue to red', () => 
   expect(pm25At([{ ...cells[0], pm25: null }], origin)).toBeNull();
   expect(aqiMapColor(null)).toBeNull();
   expect(aqiMapColor(30)).toBe('#bae6fd');
-  expect(aqiMapColor(350)).toBe('#ef4444');
-  expect(aqiMapColor(450)).toBe('#991b1b');
+  expect(aqiMapColor(297)).toBe('#ef4444');
+  expect(aqiMapColor(350)).toBe('#b91c1c');
+  expect(aqiMapColor(450)).toBe('#7f1d1d');
   expect(AQI_MAP_LEGEND.map((b) => b.label)).toEqual(['Good', 'Satisfactory', 'Moderate', 'Poor', 'Very poor', 'Severe']);
 });
 ```

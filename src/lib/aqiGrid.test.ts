@@ -68,8 +68,9 @@ describe('AQI grid', () => {
     expect(pm25At([{ ...cells[0], pm25: null }], origin)).toBeNull();
     expect(aqiMapColor(null)).toBeNull();
     expect(aqiMapColor(30)).toBe('#bae6fd');
-    expect(aqiMapColor(350)).toBe('#ef4444');
-    expect(aqiMapColor(450)).toBe('#991b1b');
+    expect(aqiMapColor(297)).toBe('#ef4444');
+    expect(aqiMapColor(350)).toBe('#b91c1c');
+    expect(aqiMapColor(450)).toBe('#7f1d1d');
     expect(AQI_MAP_LEGEND.map((band) => band.label)).toEqual([
       'Good',
       'Satisfactory',
