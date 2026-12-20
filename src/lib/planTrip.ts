@@ -1,6 +1,6 @@
 import type { AqiCell } from './aqiGrid';
 import { round1 } from './format';
-import { oneWayFare, roundTripFare } from './fares';
+import { roundTripFare } from './fares';
 import { co2RoundTrip } from './modes';
 import { computeCleanRoute, selectCleanCabRoute } from './exposure';
 import { CYCLE_MAX_KM, WALK_MAX_KM, isModeEligible, recommend } from './recommend';
@@ -78,9 +78,7 @@ export async function planTrip(
     destination.latitude,
     destination.longitude,
   );
-  const wantCar =
-    fareCity != null &&
-    (oneWayFare(fareCity, 'cab', 1, now) != null || oneWayFare(fareCity, 'bus', 1, now) != null);
+  const wantCar = true;
   const wantFoot = straightKm <= WALK_MAX_KM * 1.5;
   const wantBike = straightKm <= CYCLE_MAX_KM * 1.5;
 
@@ -96,18 +94,16 @@ export async function planTrip(
 
   if (carRoute) {
     const fareQuote = roundTripFare(fareCity, 'cab', carRoute.distanceKm, now);
-    if (fareQuote) {
-      options.push({
-        mode: 'cab',
-        distanceKm: carRoute.distanceKm,
-        durationMin: round1(2 * carRoute.durationMin),
-        fareQuote,
-        co2KgRoundTrip: co2RoundTrip('cab', carRoute.distanceKm),
-        exposure: null,
-        route: carRoute,
-        summary: cabChoice?.aqiRoute ? 'Taxi meter · lower-AQI route' : 'Taxi meter',
-      });
-    }
+    options.push({
+      mode: 'cab',
+      distanceKm: carRoute.distanceKm,
+      durationMin: round1(2 * carRoute.durationMin),
+      fareQuote,
+      co2KgRoundTrip: co2RoundTrip('cab', carRoute.distanceKm),
+      exposure: null,
+      route: carRoute,
+      summary: cabChoice?.aqiRoute ? 'Taxi meter · lower-AQI route' : 'Taxi meter',
+    });
   }
 
   const activeInputs: { mode: 'walk' | 'cycle'; routes: typeof footRoutes }[] = [];

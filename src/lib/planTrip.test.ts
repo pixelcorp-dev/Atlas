@@ -141,7 +141,7 @@ describe('planTrip', () => {
     expect(rec?.best.durationMin).toBe(90);
   });
 
-  it('offers only active travel in an unsupported city', async () => {
+  it('offers active travel plus a car route in an unsupported city', async () => {
     const deps = baseDeps();
     deps.fetchOsrmRoutes.mockImplementation(async (profile: 'car' | 'bike' | 'foot') => {
       if (profile === 'foot') return [route(1.4, 20)];
@@ -160,7 +160,7 @@ describe('planTrip', () => {
       deps as never,
     );
     expect(rec?.best.mode).toBe('cycle');
-    expect(deps.fetchOsrmRoutes).not.toHaveBeenCalledWith('car', expect.anything(), expect.anything(), expect.anything());
+    expect(deps.fetchOsrmRoutes).toHaveBeenCalledWith('car', expect.anything(), expect.anything(), expect.anything());
     expect(deps.fetchBusJourney).not.toHaveBeenCalled();
     expect(deps.fetchMetroJourney).not.toHaveBeenCalled();
   });

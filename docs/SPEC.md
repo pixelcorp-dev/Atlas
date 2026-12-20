@@ -65,7 +65,7 @@ Fares come only from `src/data/fares.ts` or a provider response. Each quote incl
 
 - Round each one-way fare to the nearest rupee. Round-trip fare is `2 ×` the rounded one-way fare.
 - Delhi Metro journey time and fare may come from the DMRC API response. Its fare is one-way and is doubled for the round trip.
-- No fare table exists for Mumbai metro or for other cities. Paid modes without a verified quote are excluded.
+- No fare table exists for Mumbai metro. For origins without a fare table, the cab route is still shown with real distance and time, but its fare is shown as "No verified fare"; bus and metro are not available there.
 - The fare city comes from the map origin coordinates: Delhi NCR bounds (`28.0–29.1` lat, `76.6–77.9` lon) use `delhi`, Mumbai bounds (`18.8–19.5` lat, `72.6–73.4` lon) use `mumbai`, and other origins use `null`.
 
 ## 6. Real routing providers
@@ -134,7 +134,7 @@ Fares come only from `src/data/fares.ts` or a provider response. Each quote incl
 4. Today card shows only today's date and live values; network failure shows no fake numbers.
 5. High AQI, rain, heat, cold, or missing weather blocks active modes and picks the best remaining option.
 6. A Delhi NCR destination shows one best mode with a real route time, fare source link, CO₂, and savings versus a solo cab.
-7. Cities without a fare table show only walk and cycle options, never a guessed bus, metro, or taxi fare.
+7. Origins without a fare table still show car routes with real distance and time, with the fare shown as "No verified fare" instead of a guessed amount; bus and metro are not offered there.
 8. Active and cab routes use area AQI and road classes when they exist; active routes fall back to regional PM2.5, then to the fastest route, with truthful copy.
 9. Monthly dashboard shows the current month's round-trip distance, CO₂ cut, reduction percent, money saved, and walking or cycling days, and survives reload.
 10. Keyboard-only use reaches onboarding, privacy policy, setup, map controls, destination search, and the CO₂ impact dialog.

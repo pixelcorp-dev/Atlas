@@ -35,8 +35,8 @@ export default function MapPicker({
   onDestinationRef.current = onDestination;
   const onOriginRef = useRef(onOriginChange);
   onOriginRef.current = onOriginChange;
-  const originRef = useRef(origin);
-  originRef.current = origin;
+  const originRef = useRef<Origin>(origin as Origin);
+  originRef.current = origin as Origin;
   const pickModeRef = useRef<'destination' | 'origin'>('destination');
   const placeDestinationRef = useRef<(lat: number, lng: number, label: string) => void>(() => {});
   const placeOriginRef = useRef<(lat: number, lng: number) => void>(() => {});
@@ -49,6 +49,13 @@ export default function MapPicker({
   const [locating, setLocating] = useState(false);
   const [pickMode, setPickMode] = useState<'destination' | 'origin'>('destination');
   pickModeRef.current = pickMode;
+  const [heading, setHeading] = useState(0);
+  const [tracking, setTracking] = useState(false);
+  const autoZoomRef = useRef(true);
+  const autoZoomStateRef = useRef(true);
+  const originIsSetRef = useRef(false);
+  const prevPosRef = useRef<{ latitude: number; longitude: number } | null>(null);
+  const gpsWatchIdRef = useRef<number | null>(null);
 
   // Create map once.
   useEffect(() => {
@@ -73,23 +80,47 @@ export default function MapPicker({
       iconAnchor: [12, 24],
     });
 
-    const originMarker = L.circleMarker([origin.latitude, origin.longitude], {
-      radius: 8,
-      color: '#1c6df5',
-      fillColor: '#1c6df5',
-      fillOpacity: 0.9,
-    }).addTo(map);
+    const originIcon = L.divIcon({
+      className: 'origin-pointer',
+      html: `<div style="transform:rotate(${heading}deg);width:28px;height:28px;display:flex;align-items:center;justify-content:center;"><svg width="28" height="28" viewBox="0 0 28 28"><polygon points="14,2 20,22 14,18 8,22" fill="#1c6df5" stroke="#ffffff" stroke-width="2"/></svg></div>`,
+      iconSize: [28, 28],
+      iconAnchor: [14, 14],
+    });
+    const originMarker = L.marker([origin.latitude, origin.longitude], { icon: originIcon }).addTo(map);
     originMarker.bindPopup('Origin');
     originMarkerRef.current = originMarker;
 
     aqiLayerRef.current = L.layerGroup().addTo(map);
     routeLayerRef.current = L.layerGroup().addTo(map);
 
+    let userJustInteracted = false;
+
     map.on('click', (e: any) => {
       if (pickModeRef.current === 'origin') {
         placeOriginRef.current(e.latlng.lat, e.latlng.lng);
+        originIsSetRef.current = true;
       } else {
         placeDestinationRef.current(e.latlng.lat, e.latlng.lng, 'Dropped pin');
+      }
+    });
+
+    map.on('zoomstart', () => {
+      userJustInteracted = true;
+    });
+    map.on('zoomend', () => {
+      if (autoZoomRef.current && userJustInteracted) {
+        autoZoomRef.current = false;
+        autoZoomStateRef.current = false;
+      }
+      userJustInteracted = false;
+    });
+    map.on('mousedown', () => {
+      userJustInteracted = true;
+    });
+    map.on('movestart', () => {
+      if (autoZoomRef.current && userJustInteracted) {
+        autoZoomRef.current = false;
+        autoZoomStateRef.current = false;
       }
     });
 
@@ -187,6 +218,20 @@ export default function MapPicker({
     originMarkerRef.current.bindPopup('Origin').openPopup();
   }, [origin.latitude, origin.longitude]);
 
+  // Rotate the origin pointer when heading changes.
+  useEffect(() => {
+    const L = (window as any).L;
+    const marker = originMarkerRef.current;
+    if (!L || !marker) return;
+    const icon = L.divIcon({
+      className: 'origin-pointer',
+      html: `<div style="transform:rotate(${heading}deg);width:28px;height:28px;display:flex;align-items:center;justify-content:center;"><svg width="28" height="28" viewBox="0 0 28 28"><polygon points="14,2 20,22 14,18 8,22" fill="#1c6df5" stroke="#ffffff" stroke-width="2"/></svg></div>`,
+      iconSize: [28, 28],
+      iconAnchor: [14, 14],
+    });
+    marker.setIcon(icon);
+  }, [heading]);
+
   function placeDestination(lat: number, lng: number, label: string) {
     const L = (window as any).L;
     const map = mapRef.current;
@@ -209,8 +254,9 @@ export default function MapPicker({
       originMarkerRef.current.bindPopup('Origin').openPopup();
     }
     onOriginRef.current?.({ latitude: lat, longitude: lng, label: 'Pinned origin' });
+    originIsSetRef.current = true;
   }
-  placeOriginRef.current = placeOrigin;
+    placeOriginRef.current = placeOrigin;
 
   async function handleSearch(e: React.FormEvent) {
     e.preventDefault();
@@ -299,6 +345,7 @@ export default function MapPicker({
         const lng = pos.coords.longitude;
         if (onOriginChange) {
           onOriginChange({ latitude: lat, longitude: lng, label: 'My location' });
+          originIsSetRef.current = true;
         }
         const map = mapRef.current;
         if (map) map.setView([lat, lng], 13);
@@ -321,6 +368,57 @@ export default function MapPicker({
     }
     onDestinationRef.current(null);
   }
+
+  // Follow the device compass / GPS movement in real time when tracking is enabled.
+  useEffect(() => {
+    if (!tracking) return;
+    const handler = (e: any) => {
+      let h: number | null = null;
+      if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;
+      else if (typeof e.alpha === 'number') h = (360 - e.alpha) % 360;
+      if (h != null && Number.isFinite(h)) setHeading(h);
+    };
+    window.addEventListener('deviceorientation', handler, true);
+    window.addEventListener('deviceorientationabsolute', handler, true);
+
+    // Also point the pointer along the direction of GPS movement when available.
+    if (navigator.geolocation) {
+      prevPosRef.current = null;
+      gpsWatchIdRef.current = navigator.geolocation.watchPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const prev = prevPosRef.current;
+          if (prev) {
+            const toRad = (d: number) => (d * Math.PI) / 180;
+            const dLng = toRad(lng - prev.longitude);
+            const y = Math.sin(dLng) * Math.cos(toRad(lat));
+            const x =
+              Math.cos(toRad(prev.latitude)) * Math.sin(toRad(lat)) -
+              Math.sin(toRad(prev.latitude)) * Math.cos(toRad(lat)) * Math.cos(dLng);
+            const bearing = (Math.atan2(y, x) * 180) / Math.PI;
+            const norm = (bearing + 360) % 360;
+            // Only update when the device has actually moved a bit.
+            const dLat = lat - prev.latitude;
+            const dLon = lng - prev.longitude;
+            if (Math.hypot(dLat, dLon) > 0.00005) setHeading(norm);
+          }
+          prevPosRef.current = { latitude: lat, longitude: lng };
+        },
+        () => {},
+        { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 },
+      );
+    }
+
+    return () => {
+      window.removeEventListener('deviceorientation', handler, true);
+      window.removeEventListener('deviceorientationabsolute', handler, true);
+      if (gpsWatchIdRef.current != null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(gpsWatchIdRef.current);
+        gpsWatchIdRef.current = null;
+      }
+    };
+  }, [tracking]);
 
   const hasAqi = aqiCells.some((cell) => cell.aqi != null);
 
@@ -436,6 +534,54 @@ export default function MapPicker({
           Click the map to set the {pickMode === 'origin' ? 'origin' : 'destination'}. Search sets
           the destination.
         </p>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="btn btn--secondary"
+            onClick={async () => {
+              const next = !tracking;
+              if (next) {
+                try {
+                  const DOE: any = (window as any).DeviceOrientationEvent;
+                  if (DOE && typeof DOE.requestPermission === 'function') {
+                    const res = await DOE.requestPermission();
+                    if (res !== 'granted') return;
+                  }
+                } catch {
+                  // ignore permission errors
+                }
+              }
+              setTracking(next);
+              if (!next) setHeading(0);
+            }}
+          >
+            {tracking ? 'Stop tracking' : 'Track direction'}
+          </button>
+          <button
+            type="button"
+            className="btn btn--secondary"
+            onClick={() => {
+              const map = mapRef.current;
+              if (!map) return;
+              autoZoomRef.current = true;
+              autoZoomStateRef.current = true;
+              setTracking(false);
+              setHeading(0);
+              if (destination) {
+                const L = (window as any).L;
+                const bounds = L.latLngBounds([
+                  [origin.latitude, origin.longitude],
+                  [destination.latitude, destination.longitude],
+                ]);
+                map.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
+              } else {
+                map.setView([origin.latitude, origin.longitude], 15);
+              }
+            }}
+          >
+            Recentre
+          </button>
+        </div>
       </div>
       <div
         ref={containerRef}

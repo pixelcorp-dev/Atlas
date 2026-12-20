@@ -17,7 +17,7 @@ import {
   type TripLogEntry,
 } from './lib/monthly';
 import { MODE_BY_ID } from './lib/modes';
-import { planTrip } from './lib/planTrip';
+import { haversineKm, planTrip } from './lib/planTrip';
 import {
   STORAGE_KEYS,
   readProfile,
@@ -112,6 +112,28 @@ export default function App() {
     () => fareCityFor(origin.latitude, origin.longitude),
     [origin.latitude, origin.longitude],
   );
+
+  const emptyMessage = useMemo(() => {
+    if (!destination) {
+      return "Set a destination on the map to see today's best option.";
+    }
+    const km = haversineKm(
+      origin.latitude,
+      origin.longitude,
+      destination.latitude,
+      destination.longitude,
+    );
+    if (km < 0.1) {
+      return 'Origin and destination are the same point. Pick a different destination.';
+    }
+    if (routeStatus === 'error') {
+      return 'Could not load route data. Check your connection and try again.';
+    }
+    if (recommendation == null) {
+      return 'No usable route for this trip. Try a closer destination or a supported city.';
+    }
+    return 'No verified route and fare data for this trip.';
+  }, [destination, origin.latitude, origin.longitude, fareCity, routeStatus, recommendation]);
 
   const currentGridKey = `${origin.latitude},${origin.longitude},${destination?.latitude ?? ''},${destination?.longitude ?? ''}`;
 
@@ -350,6 +372,7 @@ export default function App() {
               recommendation={recommendation}
               status={routeStatus}
               hasDestination={destination != null}
+              emptyMessage={emptyMessage}
               onShowImpact={() => setCo2Open(true)}
             />
           </section>

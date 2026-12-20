@@ -10,6 +10,7 @@ interface Props {
   recommendation: Recommendation | null;
   status: RouteStatus;
   hasDestination: boolean;
+  emptyMessage?: string;
   onShowImpact?: () => void;
 }
 
@@ -17,12 +18,13 @@ export default function RecommendationCard({
   recommendation,
   status,
   hasDestination,
+  emptyMessage,
   onShowImpact,
 }: Props) {
   if (!hasDestination) {
     return (
       <div className="best-option card">
-        <p>Set a destination on the map to see today&apos;s best option.</p>
+        <p>{emptyMessage ?? "Set a destination on the map to see today's best option."}</p>
       </div>
     );
   }
@@ -38,7 +40,7 @@ export default function RecommendationCard({
   if (status === 'error' || status === 'idle' || recommendation == null) {
     return (
       <div className="best-option card">
-        <p>No verified route and fare data for this trip.</p>
+        <p>{emptyMessage ?? 'No verified route and fare data for this trip.'}</p>
       </div>
     );
   }
@@ -69,7 +71,7 @@ export default function RecommendationCard({
         </div>
         <div>
           <dt>Round-trip cost</dt>
-          <dd>{isActive ? 'No fare' : formatCurrency(quote?.amount ?? 0)}</dd>
+          <dd>{isActive ? 'No fare' : quote ? formatCurrency(quote.amount) : 'No verified fare'}</dd>
         </div>
         <div>
           <dt>Round-trip CO₂</dt>

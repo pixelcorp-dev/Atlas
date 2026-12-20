@@ -66,7 +66,7 @@ export function recommend(
         blocked.push({ mode: option.mode, reason });
         continue;
       }
-    } else if (option.fareQuote == null) {
+    } else if (option.mode !== 'cab' && option.fareQuote == null) {
       continue;
     }
     usable.push(option);
