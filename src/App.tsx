@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Co2ImpactDialog from './components/Co2ImpactDialog';
 import MathDrawer from './components/MathDrawer';
 import ArrivalDialog from './components/ArrivalDialog';
@@ -100,6 +100,7 @@ export default function App() {
   const [trips, setTrips] = useState<Record<string, TripLogEntry>>(() => readTrips());
   const [co2Open, setCo2Open] = useState(false);
   const [arrivalOpen, setArrivalOpen] = useState(false);
+  const arrivalAutoRef = useRef(false);
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 760 : false,
   );
@@ -245,6 +246,30 @@ export default function App() {
   useEffect(() => {
     if (!recommendation) setCo2Open(false);
   }, [recommendation]);
+
+  // Detect arrival automatically using GPS.
+  useEffect(() => {
+    arrivalAutoRef.current = false;
+    if (!destination) return;
+    if (!navigator.geolocation) return;
+    const watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        const km = haversineKm(
+          pos.coords.latitude,
+          pos.coords.longitude,
+          destination.latitude,
+          destination.longitude,
+        );
+        if (km <= 0.1 && !arrivalAutoRef.current) {
+          arrivalAutoRef.current = true;
+          setArrivalOpen(true);
+        }
+      },
+      () => {},
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 },
+    );
+    return () => navigator.geolocation.clearWatch(watchId);
+  }, [destination]);
 
   useEffect(() => {
     if (!recommendation) return;
