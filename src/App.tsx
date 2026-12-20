@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Co2ImpactDialog from './components/Co2ImpactDialog';
 import MathDrawer from './components/MathDrawer';
+import ArrivalDialog from './components/ArrivalDialog';
 import MapPicker from './components/MapPicker';
 import MonthlyDashboard from './components/MonthlyDashboard';
 import { Onboarding } from './components/Onboarding';
@@ -98,6 +99,8 @@ export default function App() {
   );
   const [trips, setTrips] = useState<Record<string, TripLogEntry>>(() => readTrips());
   const [co2Open, setCo2Open] = useState(false);
+  const [arrivalOpen, setArrivalOpen] = useState(false);
+  const [arrivalSeen, setArrivalSeen] = useState('');
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 760 : false,
   );
@@ -243,6 +246,15 @@ export default function App() {
   useEffect(() => {
     if (!recommendation) setCo2Open(false);
   }, [recommendation]);
+
+  useEffect(() => {
+    if (!recommendation || !destination) return;
+    const key = `${destination.label}:${destination.latitude},${destination.longitude}`;
+    if (arrivalSeen !== key) {
+      setArrivalOpen(true);
+      setArrivalSeen(key);
+    }
+  }, [recommendation, destination, arrivalSeen]);
 
   useEffect(() => {
     if (!recommendation) return;
@@ -464,6 +476,14 @@ export default function App() {
           recommendation={recommendation}
           onClose={() => setCo2Open(false)}
           isMobile={isMobile}
+        />
+      )}
+
+      {arrivalOpen && recommendation && (
+        <ArrivalDialog
+          recommendation={recommendation}
+          open={arrivalOpen}
+          onClose={() => setArrivalOpen(false)}
         />
       )}
     </div>
