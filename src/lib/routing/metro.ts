@@ -93,15 +93,15 @@ export async function fetchMetroJourney(
     if (from.distanceKm > METRO_MAX_ACCESS_KM || to.distanceKm > METRO_MAX_ACCESS_KM) return null;
     if (from.station.code === to.station.code) return null;
 
-    const url = new URL('https://dmrc-rest-api.vercel.app/api/v2/journeys/plan');
-    url.searchParams.set('from_station_code', from.station.code);
-    url.searchParams.set('to_station_code', to.station.code);
-    url.searchParams.set('journey_time', now.toISOString());
+    const url =
+      `/dmrc-api/v2/journeys/plan?from_station_code=${encodeURIComponent(from.station.code)}` +
+      `&to_station_code=${encodeURIComponent(to.station.code)}` +
+      `&journey_time=${encodeURIComponent(now.toISOString())}`;
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
-      const res = await fetchImpl(url.toString(), { signal: controller.signal });
+      const res = await fetchImpl(url, { signal: controller.signal });
       if (!res.ok) return null;
       const payload = await res.json();
       return parseMetroJourney(payload);

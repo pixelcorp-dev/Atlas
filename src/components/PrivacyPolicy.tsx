@@ -41,7 +41,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
             <li>Open-Meteo — weather and air quality.</li>
             <li>routing.openstreetmap.de — car, bike, and walking routes.</li>
             <li>api.reclaim.city — bus journeys.</li>
-            <li>dmrc-rest-api.vercel.app — Delhi Metro journeys.</li>
+            <li>dmrc-rest-api.vercel.app, through this site's same-origin proxy — Delhi Metro journeys.</li>
             <li>overpass-api.de and overpass.kumi.systems — road classes for the pollution model.</li>
           </ul>
         </section>

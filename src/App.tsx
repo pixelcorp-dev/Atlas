@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
+import Co2ImpactDialog from './components/Co2ImpactDialog';
 import ControlsBar from './components/ControlsBar';
+import MathDrawer from './components/MathDrawer';
 import MapPicker from './components/MapPicker';
 import MonthlyDashboard from './components/MonthlyDashboard';
 import { Onboarding } from './components/Onboarding';
@@ -92,6 +94,16 @@ export default function App() {
   );
   const [trips, setTrips] = useState<Record<string, TripLogEntry>>(() => readTrips());
   const [mapOpen, setMapOpen] = useState(false);
+  const [co2Open, setCo2Open] = useState(false);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 760 : false,
+  );
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 760);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   useEffect(() => {
     if (!profile) return;
@@ -150,6 +162,10 @@ export default function App() {
     weatherStatus,
     weather,
   ]);
+
+  useEffect(() => {
+    if (!recommendation) setCo2Open(false);
+  }, [recommendation]);
 
   useEffect(() => {
     if (!recommendation) return;
@@ -275,6 +291,7 @@ export default function App() {
                 setDestination(null);
               }}
               onDestination={(next) => setDestination(next)}
+              routeGeometry={recommendation?.best.route?.geometry ?? null}
             />
           </>
         )}
@@ -299,6 +316,7 @@ export default function App() {
               recommendation={recommendation}
               status={routeStatus}
               hasDestination={destination != null}
+              onShowImpact={() => setCo2Open(true)}
             />
           </section>
 
@@ -312,6 +330,7 @@ export default function App() {
         </div>
 
         <aside className="layout__rail">
+          <MathDrawer recommendation={recommendation} />
           <section className="card data-sources" aria-labelledby="sources-heading">
             <h2 id="sources-heading">Live data sources</h2>
             <ul>
@@ -356,6 +375,14 @@ export default function App() {
           Privacy policy
         </button>
       </footer>
+
+      {co2Open && recommendation && (
+        <Co2ImpactDialog
+          recommendation={recommendation}
+          onClose={() => setCo2Open(false)}
+          isMobile={isMobile}
+        />
+      )}
     </div>
   );
 }

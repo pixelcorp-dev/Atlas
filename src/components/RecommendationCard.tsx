@@ -8,9 +8,15 @@ interface Props {
   recommendation: Recommendation | null;
   status: RouteStatus;
   hasDestination: boolean;
+  onShowImpact?: () => void;
 }
 
-export default function RecommendationCard({ recommendation, status, hasDestination }: Props) {
+export default function RecommendationCard({
+  recommendation,
+  status,
+  hasDestination,
+  onShowImpact,
+}: Props) {
   if (!hasDestination) {
     return (
       <div className="best-option card">
@@ -88,6 +94,11 @@ export default function RecommendationCard({ recommendation, status, hasDestinat
         <a className="attribution" href={quote.sourceUrl} target="_blank" rel="noreferrer">
           {quote.operator} · verified {quote.verifiedOn}
         </a>
+      )}
+      {onShowImpact && (
+        <button type="button" className="btn btn--secondary" onClick={onShowImpact}>
+          See CO₂ impact
+        </button>
       )}
     </div>
   );

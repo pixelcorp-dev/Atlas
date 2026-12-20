@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { METRO_MAX_ACCESS_KM, nearestStation, parseMetroJourney } from './metro';
+import { METRO_MAX_ACCESS_KM, fetchMetroJourney, nearestStation, parseMetroJourney } from './metro';
 
 const stations = [
   { code: 'RCK', name: 'RAJIV CHOWK', latitude: 28.6328, longitude: 77.2197 },
@@ -39,5 +39,22 @@ describe('Delhi Metro', () => {
 
   it('returns null when service is unavailable', () => {
     expect(parseMetroJourney({ ...journey, service_available: false })).toBeNull();
+  });
+
+  it('calls the same-origin DMRC proxy from the browser', async () => {
+    let seen = '';
+    const fakeFetch = (async (input: RequestInfo | URL) => {
+      seen = String(input);
+      return { ok: true, json: async () => journey } as Response;
+    }) as unknown as typeof fetch;
+    const result = await fetchMetroJourney(
+      { latitude: 28.6315, longitude: 77.2167 },
+      { latitude: 28.6769, longitude: 77.225 },
+      new Date('2026-12-20T09:00:00Z'),
+      fakeFetch,
+    );
+    expect(seen).toContain('/dmrc-api/v2/journeys/plan?from_station_code=RCK&to_station_code=CL');
+    expect(seen).not.toContain('dmrc-rest-api.vercel.app');
+    expect(result?.fareQuote?.amount).toBe(22);
   });
 });

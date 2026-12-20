@@ -385,6 +385,26 @@ select {
   box-shadow: 1px 1px 0 var(--ink);
 }
 
+.btn--secondary {
+  appearance: none;
+  background: var(--surface);
+  border: 3px solid var(--ink);
+  color: var(--ink);
+  padding: 8px 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.btn--secondary:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--ink);
+  background: var(--yellow);
+}
+
 .btn:disabled {
   opacity: 0.55;
   cursor: default;
@@ -960,6 +980,118 @@ select {
 }
 
 .privacy__section a {
+  color: var(--blue);
+  font-weight: 700;
+}
+
+/* ---------- Method drawer / folds ---------- */
+.fold {
+  background: var(--surface);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 4px 4px 0 var(--ink);
+  padding: 10px 14px;
+}
+
+.fold summary {
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+.fold[open] summary {
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--line);
+}
+
+.fold__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 10px;
+}
+
+.math-fold {
+  background: #e9f1ff;
+}
+
+.math-subhead {
+  margin: 0 0 4px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+.math-line {
+  margin: 0 0 4px;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.math-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 6px 0;
+  font-size: 12.5px;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+}
+
+.math-table th,
+.math-table td {
+  border: 1px solid var(--line);
+  padding: 3px 6px;
+  text-align: left;
+}
+
+.math-table th {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.math-table td:last-child {
+  font-family: var(--font-mono);
+  text-align: right;
+}
+
+.math-list {
+  margin: 2px 0 6px;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.math-list a {
+  color: var(--blue);
+  font-weight: 700;
+}
+
+/* ---------- CO2 dialog ---------- */
+.co2-dialog p {
+  margin: 0 0 10px;
+  line-height: 1.45;
+}
+
+.co2-dialog__mode {
+  font-weight: 700;
+  font-size: 1.05em;
+}
+
+.co2-dialog__attribution {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.co2-dialog__attribution a {
   color: var(--blue);
   font-weight: 700;
 }

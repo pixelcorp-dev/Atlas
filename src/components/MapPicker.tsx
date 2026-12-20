@@ -1,17 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Destination, LatLng } from '../lib/types';
+import type { Destination, LatLng, RouteResult } from '../lib/types';
 
 interface Props {
   origin: LatLng;
   onOriginChange?: (origin: LatLng) => void;
   onDestination: (dest: Destination | null) => void;
+  routeGeometry?: RouteResult['geometry'] | null;
 }
 
-export default function MapPicker({ origin, onOriginChange, onDestination }: Props) {
+export default function MapPicker({ origin, onOriginChange, onDestination, routeGeometry }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<any>(null);
   const originMarkerRef = useRef<any>(null);
   const destMarkerRef = useRef<any>(null);
+  const polylineRef = useRef<any>(null);
   const flagIconRef = useRef<any>(null);
   const onDestinationRef = useRef(onDestination);
   onDestinationRef.current = onDestination;
@@ -65,9 +67,31 @@ export default function MapPicker({ origin, onOriginChange, onDestination }: Pro
       mapRef.current = null;
       originMarkerRef.current = null;
       destMarkerRef.current = null;
+      polylineRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Draw the best route's polyline when it has geometry.
+  useEffect(() => {
+    const L = (window as any).L;
+    const map = mapRef.current;
+    if (!L || !map) return;
+    if (polylineRef.current) {
+      map.removeLayer(polylineRef.current);
+      polylineRef.current = null;
+    }
+    if (routeGeometry && routeGeometry.coordinates.length >= 2) {
+      const latlngs = routeGeometry.coordinates.map(([lon, lat]) => [lat, lon]);
+      const polyline = L.polyline(latlngs, {
+        color: '#1c6df5',
+        weight: 5,
+        opacity: 0.85,
+      }).addTo(map);
+      polylineRef.current = polyline;
+      map.fitBounds(polyline.getBounds(), { padding: [24, 24] });
+    }
+  }, [routeGeometry, origin.latitude, origin.longitude]);
 
   // Update origin marker when origin changes (without recreating map).
   useEffect(() => {
@@ -220,6 +244,7 @@ export default function MapPicker({ origin, onOriginChange, onDestination }: Pro
         >
           <input
             type="text"
+            aria-label="Search destination"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search destination…"
