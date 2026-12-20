@@ -109,6 +109,17 @@ export default function App() {
       return 0;
     }
   });
+  const [coinHistory, setCoinHistory] = useState<
+    { date: string; coins: number; destination: string; savedCo2Kg: number }[]
+  >(() => {
+    try {
+      const raw = localStorage.getItem('verdant:greenCoinHistory');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [coinHistoryOpen, setCoinHistoryOpen] = useState(false);
   const awardedRef = useRef('');
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 760 : false,
@@ -272,6 +283,21 @@ export default function App() {
       }
       return next;
     });
+    const entry = {
+      date: new Date().toISOString(),
+      coins,
+      destination: destination.label,
+      savedCo2Kg: recommendation.savedCo2Kg,
+    };
+    setCoinHistory((prev) => {
+      const next = [entry, ...prev];
+      try {
+        localStorage.setItem('verdant:greenCoinHistory', JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
   }, [arrivalOpen, recommendation, destination]);
 
   // Detect arrival automatically using GPS.
@@ -360,7 +386,14 @@ export default function App() {
       <header className="masthead">
         <div className="masthead__meta">
           <span className="masthead__badge">SS2 · Greener Commute Planner</span>
-          <span className="masthead__badge" style={{ background: '#16a34a', color: '#fff' }}>🪙 {greenCoins} green coins</span>
+          <button
+            type="button"
+            className="masthead__badge"
+            style={{ background: '#16a34a', color: '#fff', border: 'none', cursor: 'pointer' }}
+            onClick={() => setCoinHistoryOpen(true)}
+          >
+            🪙 {greenCoins} green coins
+          </button>
         </div>
         <div className="masthead__title-row">
           <img
@@ -529,6 +562,70 @@ export default function App() {
           open={arrivalOpen}
           onClose={() => setArrivalOpen(false)}
         />
+      )}
+
+      {coinHistoryOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(0,0,0,0.45)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000,
+          }}
+          onClick={() => setCoinHistoryOpen(false)}
+        >
+          <div
+            style={{
+              background: '#fff',
+              border: '3px solid #111827',
+              borderRadius: 12,
+              padding: 20,
+              maxWidth: 460,
+              width: '90%',
+              maxHeight: '80vh',
+              overflowY: 'auto',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 style={{ marginTop: 0 }}>Green coin history</h2>
+            <p>Total: 🪙 {greenCoins} green coins</p>
+            {coinHistory.length === 0 ? (
+              <p>No green coins collected yet.</p>
+            ) : (
+              <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+                {coinHistory.map((entry, i) => (
+                  <li
+                    key={i}
+                    style={{
+                      borderBottom: '1px solid #e5e7eb',
+                      padding: '8px 0',
+                    }}
+                  >
+                    <strong>🪙 {entry.coins}</strong> — {entry.destination}
+                    <br />
+                    <small>{new Date(entry.date).toLocaleString()}</small>
+                    <br />
+                    <small>CO2 saved: {entry.savedCo2Kg.toFixed(2)} kg</small>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div style={{ marginTop: 12 }}>
+              <button
+                type="button"
+                className="btn btn--secondary"
+                onClick={() => setCoinHistoryOpen(false)}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
