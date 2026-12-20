@@ -1,20 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import type { Destination, LatLng } from '../lib/types';
 
 interface Props {
-  origin: { latitude: number; longitude: number };
-  onOriginChange?: (origin: { latitude: number; longitude: number }) => void;
-  onDestination: (dest: { latitude: number; longitude: number; distanceKm: number } | null) => void;
-}
-
-function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
-  const R = 6371;
-  const toRad = (v: number) => (v * Math.PI) / 180;
-  const dLat = toRad(lat2 - lat1);
-  const dLon = toRad(lon2 - lon1);
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  origin: LatLng;
+  onOriginChange?: (origin: LatLng) => void;
+  onDestination: (dest: Destination | null) => void;
 }
 
 export default function MapPicker({ origin, onOriginChange, onDestination }: Props) {
@@ -22,16 +12,17 @@ export default function MapPicker({ origin, onOriginChange, onDestination }: Pro
   const mapRef = useRef<any>(null);
   const originMarkerRef = useRef<any>(null);
   const destMarkerRef = useRef<any>(null);
-  const destCoordsRef = useRef<{ lat: number; lng: number } | null>(null);
   const flagIconRef = useRef<any>(null);
   const onDestinationRef = useRef(onDestination);
   onDestinationRef.current = onDestination;
   const originRef = useRef(origin);
   originRef.current = origin;
-  const placeDestinationRef = useRef<(lat: number, lng: number) => void>(() => {});
+  const placeDestinationRef = useRef<(lat: number, lng: number, label: string) => void>(() => {});
 
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<{ name: string; latitude: number; longitude: number; admin1?: string }[]>([]);
+  const [results, setResults] = useState<
+    { name: string; latitude: number; longitude: number; admin1?: string }[]
+  >([]);
   const [searching, setSearching] = useState(false);
   const [locating, setLocating] = useState(false);
 
@@ -64,7 +55,7 @@ export default function MapPicker({ origin, onOriginChange, onDestination }: Pro
     originMarkerRef.current = originMarker;
 
     map.on('click', (e: any) => {
-      placeDestinationRef.current(e.latlng.lat, e.latlng.lng);
+      placeDestinationRef.current(e.latlng.lat, e.latlng.lng, 'Dropped pin');
     });
 
     mapRef.current = map;
@@ -74,7 +65,6 @@ export default function MapPicker({ origin, onOriginChange, onDestination }: Pro
       mapRef.current = null;
       originMarkerRef.current = null;
       destMarkerRef.current = null;
-      destCoordsRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -87,18 +77,9 @@ export default function MapPicker({ origin, onOriginChange, onDestination }: Pro
     originMarkerRef.current.setLatLng([origin.latitude, origin.longitude]);
     map.setView([origin.latitude, origin.longitude], map.getZoom());
     originMarkerRef.current.bindPopup('Origin').openPopup();
-    // Recompute destination distance if a destination is set.
-    if (destCoordsRef.current) {
-      const { lat, lng } = destCoordsRef.current;
-      const km = haversineKm(originRef.current.latitude, originRef.current.longitude, lat, lng);
-      if (destMarkerRef.current) {
-        destMarkerRef.current.bindPopup(`Destination · ${km.toFixed(1)} km`);
-      }
-      onDestinationRef.current({ latitude: lat, longitude: lng, distanceKm: Math.round(km * 10) / 10 });
-    }
   }, [origin.latitude, origin.longitude]);
 
-  function placeDestination(lat: number, lng: number) {
+  function placeDestination(lat: number, lng: number, label: string) {
     const L = (window as any).L;
     const map = mapRef.current;
     if (!L || !map) return;
@@ -107,10 +88,8 @@ export default function MapPicker({ origin, onOriginChange, onDestination }: Pro
     } else {
       destMarkerRef.current = L.marker([lat, lng], { icon: flagIconRef.current }).addTo(map);
     }
-    destCoordsRef.current = { lat, lng };
-    const km = haversineKm(originRef.current.latitude, originRef.current.longitude, lat, lng);
-    destMarkerRef.current.bindPopup(`Destination · ${km.toFixed(1)} km`).openPopup();
-    onDestinationRef.current({ latitude: lat, longitude: lng, distanceKm: Math.round(km * 10) / 10 });
+    destMarkerRef.current.bindPopup(label).openPopup();
+    onDestinationRef.current({ latitude: lat, longitude: lng, label });
   }
   placeDestinationRef.current = placeDestination;
 
@@ -153,28 +132,30 @@ export default function MapPicker({ origin, onOriginChange, onDestination }: Pro
         }
         const res = await fetch(url.toString());
         const data = await res.json();
-        const hits = (data.features ?? []).map((f: any) => {
-          const p = f.properties ?? {};
-          const coords = f.geometry?.coordinates ?? [];
-          const district = p.district || p.county || p.city || '';
-          const state = p.state || '';
-          const country = p.country || '';
-          let score = 3;
-          if (originCountry && country === originCountry) score = 2;
-          if (originState && state === originState) score = 1;
-          if (originDistrict && district === originDistrict) score = 0;
-          const dist = origin
-            ? Math.hypot((coords[1] - origin.latitude), (coords[0] - origin.longitude))
-            : 0;
-          return {
-            name: p.name || p.city || q,
-            latitude: coords[1],
-            longitude: coords[0],
-            admin1: state || country,
-            _score: score,
-            _dist: dist,
-          };
-        }).filter((h: any) => Number.isFinite(h.latitude) && Number.isFinite(h.longitude));
+        const hits = (data.features ?? [])
+          .map((f: any) => {
+            const p = f.properties ?? {};
+            const coords = f.geometry?.coordinates ?? [];
+            const district = p.district || p.county || p.city || '';
+            const state = p.state || '';
+            const country = p.country || '';
+            let score = 3;
+            if (originCountry && country === originCountry) score = 2;
+            if (originState && state === originState) score = 1;
+            if (originDistrict && district === originDistrict) score = 0;
+            const dist = origin
+              ? Math.hypot(coords[1] - origin.latitude, coords[0] - origin.longitude)
+              : 0;
+            return {
+              name: p.name || p.city || q,
+              latitude: coords[1],
+              longitude: coords[0],
+              admin1: state || country,
+              _score: score,
+              _dist: dist,
+            };
+          })
+          .filter((h: any) => Number.isFinite(h.latitude) && Number.isFinite(h.longitude));
         hits.sort((a: any, b: any) => a._dist - b._dist || a._score - b._score);
         return hits;
       }
@@ -217,7 +198,6 @@ export default function MapPicker({ origin, onOriginChange, onDestination }: Pro
       map.removeLayer(destMarkerRef.current);
       destMarkerRef.current = null;
     }
-    destCoordsRef.current = null;
     onDestinationRef.current(null);
   }
 
@@ -234,75 +214,94 @@ export default function MapPicker({ origin, onOriginChange, onDestination }: Pro
           gap: 8,
         }}
       >
-      <form
-        onSubmit={handleSearch}
-        style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}
-      >
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search destination…"
-          style={{ flex: 1, minWidth: 160, padding: '6px 10px', border: '2px solid var(--ink)', borderRadius: 6 }}
-        />
-        <button type="submit" className="btn btn--solid" disabled={searching}>
-          {searching ? '…' : 'Search'}
-        </button>
-        <button type="button" className="btn btn--solid" onClick={handleLocate} disabled={locating} title="Use your current GPS location as the origin">
-          {locating ? '…' : '📍 Use my location'}
-        </button>
-        <button type="button" className="btn" onClick={clearDestination}>
-          Clear
-        </button>
-      </form>
-      {results.length > 0 && (
-        <ul
-          style={{
-            listStyle: 'none',
-            margin: 0,
-            padding: 0,
-            border: '2px solid var(--ink)',
-            borderRadius: 6,
-            background: 'var(--surface)',
-            maxHeight: 180,
-            overflowY: 'auto',
-          }}
+        <form
+          onSubmit={handleSearch}
+          style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}
         >
-          {results.map((r, i) => (
-            <li key={i}>
-              <button
-                type="button"
-                onClick={() => {
-                  placeDestination(r.latitude, r.longitude);
-                  const map = mapRef.current;
-                  if (map) map.setView([r.latitude, r.longitude], 13);
-                  setResults([]);
-                  setQuery(r.name);
-                }}
-                style={{
-                  width: '100%',
-                  textAlign: 'left',
-                  padding: '6px 10px',
-                  border: 'none',
-                  background: 'transparent',
-                  cursor: 'pointer',
-                  fontWeight: 600,
-                }}
-              >
-                {r.name}
-                {r.admin1 ? ` · ${r.admin1}` : ''}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      <p className="hint" style={{ margin: 0 }}>
-        Or click on the map to set a destination point.
-      </p>
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search destination…"
+            style={{
+              flex: 1,
+              minWidth: 160,
+              padding: '6px 10px',
+              border: '2px solid var(--ink)',
+              borderRadius: 6,
+            }}
+          />
+          <button type="submit" className="btn btn--solid" disabled={searching}>
+            {searching ? '…' : 'Search'}
+          </button>
+          <button
+            type="button"
+            className="btn btn--solid"
+            onClick={handleLocate}
+            disabled={locating}
+            title="Use your current GPS location as the origin"
+          >
+            {locating ? '…' : '📍 Use my location'}
+          </button>
+          <button type="button" className="btn" onClick={clearDestination}>
+            Clear
+          </button>
+        </form>
+        {results.length > 0 && (
+          <ul
+            style={{
+              listStyle: 'none',
+              margin: 0,
+              padding: 0,
+              border: '2px solid var(--ink)',
+              borderRadius: 6,
+              background: 'var(--surface)',
+              maxHeight: 180,
+              overflowY: 'auto',
+            }}
+          >
+            {results.map((r, i) => {
+              const label = `${r.name}${r.admin1 ? ` · ${r.admin1}` : ''}`;
+              return (
+                <li key={i}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      placeDestination(r.latitude, r.longitude, label);
+                      const map = mapRef.current;
+                      if (map) map.setView([r.latitude, r.longitude], 13);
+                      setResults([]);
+                      setQuery(label);
+                    }}
+                    style={{
+                      width: '100%',
+                      textAlign: 'left',
+                      padding: '6px 10px',
+                      border: 'none',
+                      background: 'transparent',
+                      cursor: 'pointer',
+                      fontWeight: 600,
+                    }}
+                  >
+                    {label}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <p className="hint" style={{ margin: 0 }}>
+          Or click on the map to set a destination point.
+        </p>
       </div>
       <div
         ref={containerRef}
-        style={{ width: '100%', height: '360px', borderRadius: '8px', border: '2px solid var(--ink)' }}
+        style={{
+          width: '100%',
+          height: '360px',
+          borderRadius: '8px',
+          border: '2px solid var(--ink)',
+        }}
       />
     </div>
   );
