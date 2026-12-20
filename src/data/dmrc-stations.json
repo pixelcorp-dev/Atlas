@@ -1,0 +1,1526 @@
+[
+  {
+    "code": "AHNR",
+    "name": "ADARSH NAGAR",
+    "latitude": 28.7144,
+    "longitude": 77.1669
+  },
+  {
+    "code": "AHRM",
+    "name": "ASHRAM",
+    "latitude": 28.5727649,
+    "longitude": 77.258494
+  },
+  {
+    "code": "AIIMS",
+    "name": "AIIMS",
+    "latitude": 28.5668,
+    "longitude": 77.2081
+  },
+  {
+    "code": "AIT",
+    "name": "SECTOR-54 CHOWK",
+    "latitude": 28.431,
+    "longitude": 77.1028
+  },
+  {
+    "code": "AJG",
+    "name": "ARJAN GARH",
+    "latitude": 28.4809,
+    "longitude": 77.1259
+  },
+  {
+    "code": "APMN",
+    "name": "ASHOK PARK MAIN",
+    "latitude": 28.6715791,
+    "longitude": 77.1552039
+  },
+  {
+    "code": "APOT",
+    "name": "AIRPORT (T-3)",
+    "latitude": 28.5573141,
+    "longitude": 77.0869171
+  },
+  {
+    "code": "ASDM",
+    "name": "AKSHARDHAM",
+    "latitude": 28.618,
+    "longitude": 77.2794
+  },
+  {
+    "code": "ATHA",
+    "name": "ARTHALA",
+    "latitude": 28.6729,
+    "longitude": 77.3917
+  },
+  {
+    "code": "AVIT",
+    "name": "ANAND VIHAR ISBT",
+    "latitude": 28.647,
+    "longitude": 77.3159
+  },
+  {
+    "code": "AZU",
+    "name": "AZADPUR",
+    "latitude": 28.707,
+    "longitude": 77.1807
+  },
+  {
+    "code": "BACH",
+    "name": "BATA CHOWK",
+    "latitude": 28.385109,
+    "longitude": 77.3113603
+  },
+  {
+    "code": "BAPB",
+    "name": "BADARPUR BORDER",
+    "latitude": 28.49325,
+    "longitude": 77.3007813
+  },
+  {
+    "code": "BCGN",
+    "name": "BOTANICAL GARDEN",
+    "latitude": 28.564,
+    "longitude": 77.3343
+  },
+  {
+    "code": "BEL",
+    "name": "BELVEDERE TOWERS",
+    "latitude": 28.4923,
+    "longitude": 77.0884
+  },
+  {
+    "code": "BIMR",
+    "name": "HAIDERPUR BADLI MOR",
+    "latitude": 28.7299849889464,
+    "longitude": 77.1491824510158
+  },
+  {
+    "code": "BJPU",
+    "name": "BHAJANPURA",
+    "latitude": 28.703581,
+    "longitude": 77.262331
+  },
+  {
+    "code": "BKCP",
+    "name": "BHIKAJI CAMA PLACE",
+    "latitude": 28.5703764,
+    "longitude": 77.1843847
+  },
+  {
+    "code": "BKMR",
+    "name": "BADKAL MOR",
+    "latitude": 28.4228115,
+    "longitude": 77.3079462
+  },
+  {
+    "code": "BLSW",
+    "name": "BHALASWA",
+    "latitude": 28.736927,
+    "longitude": 77.167997
+  },
+  {
+    "code": "BRKR",
+    "name": "BARAKHAMBA ROAD",
+    "latitude": 28.6299,
+    "longitude": 77.2245
+  },
+  {
+    "code": "BURI",
+    "name": "BURARI",
+    "latitude": 28.72976,
+    "longitude": 77.19952
+  },
+  {
+    "code": "BUSS",
+    "name": "BAHADURGARH CITY",
+    "latitude": 28.6906885,
+    "longitude": 76.9352146
+  },
+  {
+    "code": "BVHM",
+    "name": "RAJA NAHAR SINGH (BALLABHGARH)",
+    "latitude": 28.3397812,
+    "longitude": 77.316603
+  },
+  {
+    "code": "CDLI",
+    "name": "CHIRAG DELHI",
+    "latitude": 28.5410031,
+    "longitude": 77.2304831
+  },
+  {
+    "code": "CHK",
+    "name": "CHANDNI CHOWK",
+    "latitude": 28.6588,
+    "longitude": 77.2304
+  },
+  {
+    "code": "CHTP",
+    "name": "CHHATARPUR",
+    "latitude": 28.5068,
+    "longitude": 77.175
+  },
+  {
+    "code": "CIPK",
+    "name": "BRIG. HOSHIAR SINGH",
+    "latitude": 28.6973662,
+    "longitude": 76.9187353
+  },
+  {
+    "code": "CL",
+    "name": "CIVIL LINES",
+    "latitude": 28.6773,
+    "longitude": 77.2248
+  },
+  {
+    "code": "CTST",
+    "name": "CENTRAL SECRETARIAT",
+    "latitude": 28.6152,
+    "longitude": 77.2123
+  },
+  {
+    "code": "CWBR",
+    "name": "CHAWRI BAZAR",
+    "latitude": 28.6488,
+    "longitude": 77.2263
+  },
+  {
+    "code": "DACY",
+    "name": "DELHI AEROCITY",
+    "latitude": 28.548032,
+    "longitude": 77.1182363
+  },
+  {
+    "code": "DBMR",
+    "name": "DABRI MOR - JANAKPURI SOUTH",
+    "latitude": 28.6155363,
+    "longitude": 77.0825158
+  },
+  {
+    "code": "DDSC",
+    "name": "DURGABAI DESHMUKH SOUTH CAMPUS",
+    "latitude": 28.58938,
+    "longitude": 77.1673313
+  },
+  {
+    "code": "DKV",
+    "name": "DHAULA KUAN",
+    "latitude": 28.5921119,
+    "longitude": 77.1615398
+  },
+  {
+    "code": "DL2",
+    "name": "PHASE-2",
+    "latitude": 28.4873,
+    "longitude": 77.0931
+  },
+  {
+    "code": "DL3",
+    "name": "PHASE-3",
+    "latitude": 28.4925,
+    "longitude": 77.0919
+  },
+  {
+    "code": "DLIC",
+    "name": "DELHI CANTT.",
+    "latitude": 28.6086915,
+    "longitude": 77.1382338
+  },
+  {
+    "code": "DLIG",
+    "name": "DELHI GATE",
+    "latitude": 28.640061,
+    "longitude": 77.2386843
+  },
+  {
+    "code": "DM",
+    "name": "DWARKA MOR",
+    "latitude": 28.6218,
+    "longitude": 77.0411
+  },
+  {
+    "code": "DNBT",
+    "name": "DHANSA BUS STAND",
+    "latitude": 28.6118577,
+    "longitude": 76.9754261
+  },
+  {
+    "code": "DPCK",
+    "name": "DEEPALI CHOWK",
+    "latitude": 28.698002,
+    "longitude": 77.118101
+  },
+  {
+    "code": "DSE",
+    "name": "DWARKA SECTOR - 11",
+    "latitude": 28.5864,
+    "longitude": 77.0497
+  },
+  {
+    "code": "DSET",
+    "name": "DWARKA SECTOR - 8",
+    "latitude": 28.5657,
+    "longitude": 77.0671
+  },
+  {
+    "code": "DSFN",
+    "name": "DWARKA SECTOR - 14",
+    "latitude": 28.6022,
+    "longitude": 77.0259
+  },
+  {
+    "code": "DSG",
+    "name": "DILSHAD GARDEN",
+    "latitude": 28.6759,
+    "longitude": 77.3215
+  },
+  {
+    "code": "DSHP",
+    "name": "DASHRATHPURI",
+    "latitude": 28.6024422,
+    "longitude": 77.0803213
+  },
+  {
+    "code": "DSN",
+    "name": "DWARKA SECTOR - 9",
+    "latitude": 28.5743,
+    "longitude": 77.0653
+  },
+  {
+    "code": "DST",
+    "name": "DWARKA SECTOR - 10",
+    "latitude": 28.5811,
+    "longitude": 77.0575
+  },
+  {
+    "code": "DSTN",
+    "name": "DWARKA SECTOR - 13",
+    "latitude": 28.5972,
+    "longitude": 77.0333
+  },
+  {
+    "code": "DSTO",
+    "name": "DWARKA SECTOR - 21",
+    "latitude": 28.5522,
+    "longitude": 77.0583
+  },
+  {
+    "code": "DSW",
+    "name": "DWARKA SECTOR - 12",
+    "latitude": 28.5955,
+    "longitude": 77.0417
+  },
+  {
+    "code": "DW",
+    "name": "DWARKA-KAKROLA",
+    "latitude": 28.6149,
+    "longitude": 77.0227
+  },
+  {
+    "code": "EANR",
+    "name": "EAST AZAD NAGAR",
+    "latitude": 28.66479,
+    "longitude": 77.2826113
+  },
+  {
+    "code": "ECMJ",
+    "name": "ESCORTS MUJESAR",
+    "latitude": 28.37016,
+    "longitude": 77.31494
+  },
+  {
+    "code": "ESIH",
+    "name": "ESI-BASAIDARAPUR",
+    "latitude": 28.6582712,
+    "longitude": 77.1252019
+  },
+  {
+    "code": "GAT",
+    "name": "CYBER CITY",
+    "latitude": 28.4977,
+    "longitude": 77.0894
+  },
+  {
+    "code": "GDPI",
+    "name": "GOVIND PURI",
+    "latitude": 28.5446117,
+    "longitude": 77.261992
+  },
+  {
+    "code": "GE",
+    "name": "GURU DRONACHARYA",
+    "latitude": 28.4819,
+    "longitude": 77.1023
+  },
+  {
+    "code": "GEC",
+    "name": "GOLF COURSE",
+    "latitude": 28.5672,
+    "longitude": 77.346
+  },
+  {
+    "code": "GHEM",
+    "name": "GHEVRA METRO STATION",
+    "latitude": 28.6853835,
+    "longitude": 76.9949917
+  },
+  {
+    "code": "GKEI",
+    "name": "GREATER KAILASH",
+    "latitude": 28.5430994,
+    "longitude": 77.2410711
+  },
+  {
+    "code": "GKPR",
+    "name": "GOKULPURI",
+    "latitude": 28.7025224,
+    "longitude": 77.2861548
+  },
+  {
+    "code": "GNPK",
+    "name": "GREEN PARK",
+    "latitude": 28.5598,
+    "longitude": 77.2068
+  },
+  {
+    "code": "GTBR",
+    "name": "GURU TEG BAHADUR NAGAR",
+    "latitude": 28.6984,
+    "longitude": 77.2059
+  },
+  {
+    "code": "GTNI",
+    "name": "GHITORNI",
+    "latitude": 28.4938,
+    "longitude": 77.1492
+  },
+  {
+    "code": "HCC",
+    "name": "MILLENNIUM CITY CENTRE GURUGRAM",
+    "latitude": 28.4592,
+    "longitude": 77.0725
+  },
+  {
+    "code": "HDNR",
+    "name": "HINDON RIVER",
+    "latitude": 28.6734,
+    "longitude": 77.4065
+  },
+  {
+    "code": "HKS",
+    "name": "HAUZ KHAS",
+    "latitude": 28.544,
+    "longitude": 77.2062
+  },
+  {
+    "code": "HNOK",
+    "name": "HARKESH NAGAR OKHLA",
+    "latitude": 28.5429658,
+    "longitude": 77.273094
+  },
+  {
+    "code": "IDPT",
+    "name": "INDRAPRASTHA",
+    "latitude": 28.6206,
+    "longitude": 77.25
+  },
+  {
+    "code": "IFOC",
+    "name": "IFFCO CHOWK",
+    "latitude": 28.4722,
+    "longitude": 77.0724
+  },
+  {
+    "code": "IGDA",
+    "name": "TERMINAL 1-IGI AIRPORT",
+    "latitude": 28.5647538,
+    "longitude": 77.1221478
+  },
+  {
+    "code": "IICC",
+    "name": "YASHOBHOOMI DWARKA SECTOR  - 25",
+    "latitude": 28.550816,
+    "longitude": 77.045253
+  },
+  {
+    "code": "IIT",
+    "name": "IIT",
+    "latitude": 28.547199,
+    "longitude": 77.1916283
+  },
+  {
+    "code": "ILOK",
+    "name": "INDERLOK",
+    "latitude": 28.6736,
+    "longitude": 77.1703
+  },
+  {
+    "code": "INA",
+    "name": "DILLI HAAT - INA",
+    "latitude": 28.5744,
+    "longitude": 77.2096
+  },
+  {
+    "code": "IPE",
+    "name": "I.P. EXTENSION",
+    "latitude": 28.6319356,
+    "longitude": 77.3085679
+  },
+  {
+    "code": "ITO",
+    "name": "ITO",
+    "latitude": 28.6278305,
+    "longitude": 77.240214
+  },
+  {
+    "code": "IWNR",
+    "name": "SUKHDEV VIHAR",
+    "latitude": 28.5596435,
+    "longitude": 77.2733625
+  },
+  {
+    "code": "JAMD",
+    "name": "JAMA MASJID",
+    "latitude": 28.6504603,
+    "longitude": 77.2362374
+  },
+  {
+    "code": "JANR",
+    "name": "JAMIA MILLIA ISLAMIA",
+    "latitude": 28.5627144,
+    "longitude": 77.2857862
+  },
+  {
+    "code": "JB",
+    "name": "JOR BAGH",
+    "latitude": 28.5859,
+    "longitude": 77.2125
+  },
+  {
+    "code": "JFRB",
+    "name": "JAFRABAD",
+    "latitude": 28.6827585,
+    "longitude": 77.2725587
+  },
+  {
+    "code": "JGPA",
+    "name": "JANGPURA",
+    "latitude": 28.583698,
+    "longitude": 77.2362473
+  },
+  {
+    "code": "JGPI",
+    "name": "JAHANGIRPURI",
+    "latitude": 28.7296,
+    "longitude": 77.1666
+  },
+  {
+    "code": "JIEE",
+    "name": "JOHRI ENCLAVE",
+    "latitude": 28.714627,
+    "longitude": 77.2866533
+  },
+  {
+    "code": "JLA",
+    "name": "JASOLA-APOLLO",
+    "latitude": 28.5382066,
+    "longitude": 77.2811108
+  },
+  {
+    "code": "JLA8",
+    "name": "JASOLA VIHAR SHAHEEN BAGH",
+    "latitude": 28.5462285,
+    "longitude": 77.2943212
+  },
+  {
+    "code": "JLML",
+    "name": "JHILMIL",
+    "latitude": 28.6758,
+    "longitude": 77.3124
+  },
+  {
+    "code": "JLNS",
+    "name": "JLN STADIUM",
+    "latitude": 28.587146,
+    "longitude": 77.2310163
+  },
+  {
+    "code": "JNPH",
+    "name": "JANPATH",
+    "latitude": 28.625061,
+    "longitude": 77.2169953
+  },
+  {
+    "code": "JPE",
+    "name": "JANAKPURI EAST",
+    "latitude": 28.6328,
+    "longitude": 77.0862
+  },
+  {
+    "code": "JPVE",
+    "name": "JAGATPUR-WAZIRABAD",
+    "latitude": 28.721209,
+    "longitude": 77.223913
+  },
+  {
+    "code": "JPW",
+    "name": "JANAKPURI WEST",
+    "latitude": 28.6295,
+    "longitude": 77.0778
+  },
+  {
+    "code": "JRMR",
+    "name": "JHARODA MAJRA",
+    "latitude": 28.72501,
+    "longitude": 77.2159
+  },
+  {
+    "code": "JW",
+    "name": "JHANDEWALAN",
+    "latitude": 28.6443,
+    "longitude": 77.1999
+  },
+  {
+    "code": "KB",
+    "name": "KAROL BAGH",
+    "latitude": 28.644,
+    "longitude": 77.1885
+  },
+  {
+    "code": "KE",
+    "name": "KOHAT ENCLAVE",
+    "latitude": 28.698,
+    "longitude": 77.1405
+  },
+  {
+    "code": "KG",
+    "name": "KASHMERE GATE",
+    "latitude": 28.6675,
+    "longitude": 77.2282
+  },
+  {
+    "code": "KHCY",
+    "name": "KAILASH COLONY",
+    "latitude": 28.55554,
+    "longitude": 77.2394585
+  },
+  {
+    "code": "KHNA",
+    "name": "KRISHNA NAGAR",
+    "latitude": 28.6575316,
+    "longitude": 77.2885172
+  },
+  {
+    "code": "KIKJ",
+    "name": "KALINDI KUNJ",
+    "latitude": 28.543,
+    "longitude": 77.30968
+  },
+  {
+    "code": "KJKS",
+    "name": "KHAJURI KHAS",
+    "latitude": 28.70521,
+    "longitude": 77.25447
+  },
+  {
+    "code": "KJMD",
+    "name": "KALKAJI MANDIR",
+    "latitude": 28.54945,
+    "longitude": 77.2570313
+  },
+  {
+    "code": "KKDA",
+    "name": "KARKARDUMA",
+    "latitude": 28.6485,
+    "longitude": 77.3056
+  },
+  {
+    "code": "KKDC",
+    "name": "KARKARDUMA COURT",
+    "latitude": 28.6450398,
+    "longitude": 77.3042615
+  },
+  {
+    "code": "KM",
+    "name": "KHAN MARKET",
+    "latitude": 28.6009531,
+    "longitude": 77.2252085
+  },
+  {
+    "code": "KN",
+    "name": "KANHAIYA NAGAR",
+    "latitude": 28.6824,
+    "longitude": 77.1648
+  },
+  {
+    "code": "KNR",
+    "name": "KIRTI NAGAR",
+    "latitude": 28.6557,
+    "longitude": 77.1508
+  },
+  {
+    "code": "KP",
+    "name": "KESHAV PURAM",
+    "latitude": 28.6876,
+    "longitude": 77.1625
+  },
+  {
+    "code": "KPEN",
+    "name": "KRISHNA PARK EXTENSION",
+    "latitude": 28.6295,
+    "longitude": 77.0778
+  },
+  {
+    "code": "KSHI",
+    "name": "KAUSHAMBI",
+    "latitude": 28.6455,
+    "longitude": 77.3244
+  },
+  {
+    "code": "LJPN",
+    "name": "LAJPAT NAGAR",
+    "latitude": 28.5706249,
+    "longitude": 77.2342561
+  },
+  {
+    "code": "LKM",
+    "name": "LOK KALYAN MARG",
+    "latitude": 28.5977,
+    "longitude": 77.2112
+  },
+  {
+    "code": "LLQA",
+    "name": "LAL QUILA",
+    "latitude": 28.6577564,
+    "longitude": 77.2347368
+  },
+  {
+    "code": "LN",
+    "name": "LAXMI NAGAR",
+    "latitude": 28.6305,
+    "longitude": 77.2773
+  },
+  {
+    "code": "MAL",
+    "name": "MOULSARI AVENUE",
+    "latitude": 28.4997,
+    "longitude": 77.0939
+  },
+  {
+    "code": "MAPR",
+    "name": "MADIPUR",
+    "latitude": 28.67634,
+    "longitude": 77.1175513
+  },
+  {
+    "code": "MDHS",
+    "name": "MANDI HOUSE",
+    "latitude": 28.6259,
+    "longitude": 77.2343
+  },
+  {
+    "code": "MDTW",
+    "name": "MODEL TOWN",
+    "latitude": 28.7029,
+    "longitude": 77.1937
+  },
+  {
+    "code": "METE",
+    "name": "MOHAN ESTATE",
+    "latitude": 28.514454,
+    "longitude": 77.2902056
+  },
+  {
+    "code": "MGRO",
+    "name": "M.G. ROAD",
+    "latitude": 28.4796,
+    "longitude": 77.0801
+  },
+  {
+    "code": "MIAA",
+    "name": "MUNDKA INDUSTRIAL AREA (MIA)",
+    "latitude": 28.6822749,
+    "longitude": 77.0146522
+  },
+  {
+    "code": "MIEE",
+    "name": "PANDIT SHREE RAM SHARMA",
+    "latitude": 28.6892418,
+    "longitude": 76.9489583
+  },
+  {
+    "code": "MIRK",
+    "name": "MUNIRKA",
+    "latitude": 28.5567549,
+    "longitude": 77.1719806
+  },
+  {
+    "code": "MKPR",
+    "name": "MAJLIS PARK",
+    "latitude": 28.724167,
+    "longitude": 77.1805273
+  },
+  {
+    "code": "MLCD",
+    "name": "MOOLCHAND",
+    "latitude": 28.5647817,
+    "longitude": 77.2309781
+  },
+  {
+    "code": "MMJR",
+    "name": "MEWALA MAHARAJPUR",
+    "latitude": 28.4484907,
+    "longitude": 77.3054333
+  },
+  {
+    "code": "MN",
+    "name": "MOTI NAGAR",
+    "latitude": 28.6579,
+    "longitude": 77.1427
+  },
+  {
+    "code": "MNGM",
+    "name": "MOHAN NAGAR",
+    "latitude": 28.6785,
+    "longitude": 77.3839
+  },
+  {
+    "code": "MPK",
+    "name": "MANSAROVAR PARK",
+    "latitude": 28.6756,
+    "longitude": 77.3001
+  },
+  {
+    "code": "MUDK",
+    "name": "MUNDKA",
+    "latitude": 28.68239,
+    "longitude": 77.0281513
+  },
+  {
+    "code": "MUPR",
+    "name": "MAUJPUR-BABARPUR",
+    "latitude": 28.6921031,
+    "longitude": 77.2774233
+  },
+  {
+    "code": "MVE",
+    "name": "MAYUR VIHAR EXTENSION",
+    "latitude": 28.5928,
+    "longitude": 77.2947
+  },
+  {
+    "code": "MVNR",
+    "name": "MALVIYA NAGAR",
+    "latitude": 28.529,
+    "longitude": 77.205
+  },
+  {
+    "code": "MVP1",
+    "name": "MAYUR VIHAR -I",
+    "latitude": 28.6042,
+    "longitude": 77.2896
+  },
+  {
+    "code": "MVPO",
+    "name": "SHREE RAM MAYUR VIHAR MANDIR (earlier MAYUR VIHAR POCKET-1)",
+    "latitude": 28.6057944,
+    "longitude": 77.2965148
+  },
+  {
+    "code": "MYPI",
+    "name": "MAYAPURI",
+    "latitude": 28.637099,
+    "longitude": 77.1275523
+  },
+  {
+    "code": "NAGR",
+    "name": "NEW ASHOK NAGAR",
+    "latitude": 28.5892,
+    "longitude": 77.3021
+  },
+  {
+    "code": "NAVR",
+    "name": "NARAINA VIHAR",
+    "latitude": 28.624125,
+    "longitude": 77.1342993
+  },
+  {
+    "code": "NBAA",
+    "name": "SHAHEED STHAL ( NEW BUS ADDA)",
+    "latitude": 28.6705,
+    "longitude": 77.4158
+  },
+  {
+    "code": "NCAJ",
+    "name": "NEELAM CHOWK AJRONDA",
+    "latitude": 28.3976537,
+    "longitude": 77.3101607
+  },
+  {
+    "code": "NCBC",
+    "name": "SANT SURDAS (SIHI)",
+    "latitude": 28.354673,
+    "longitude": 77.3140293
+  },
+  {
+    "code": "NCC",
+    "name": "NOIDA CITY CENTRE",
+    "latitude": 28.5747,
+    "longitude": 77.356
+  },
+  {
+    "code": "NDI",
+    "name": "NEW DELHI (Yellow & Airport Line)",
+    "latitude": 28.6427,
+    "longitude": 77.2199
+  },
+  {
+    "code": "NECC",
+    "name": "NOIDA ELECTRONIC CITY",
+    "latitude": 28.6279,
+    "longitude": 77.3749
+  },
+  {
+    "code": "NFGH",
+    "name": "NAJAFGARH",
+    "latitude": 28.6126772,
+    "longitude": 76.984354
+  },
+  {
+    "code": "NHPC",
+    "name": "NHPC CHOWK",
+    "latitude": 28.4576694,
+    "longitude": 77.3047513
+  },
+  {
+    "code": "NIZM",
+    "name": "SARAI KALE KHAN - NIZAMUDDIN",
+    "latitude": 28.58936,
+    "longitude": 77.2549413
+  },
+  {
+    "code": "NNGI",
+    "name": "NANGLI",
+    "latitude": 28.6174019,
+    "longitude": 77.0083739
+  },
+  {
+    "code": "NNOI",
+    "name": "NANGLOI",
+    "latitude": 28.681984,
+    "longitude": 77.0616903
+  },
+  {
+    "code": "NP",
+    "name": "NEHRU PLACE",
+    "latitude": 28.5514171,
+    "longitude": 77.2506607
+  },
+  {
+    "code": "NPPR",
+    "name": "NORTH PITAMPURA",
+    "latitude": 28.723761,
+    "longitude": 77.143663
+  },
+  {
+    "code": "NRSN",
+    "name": "NANGLOI RAILWAY STATION",
+    "latitude": 28.682133,
+    "longitude": 77.0540313
+  },
+  {
+    "code": "NSET",
+    "name": "NOIDA SECTOR-18",
+    "latitude": 28.5708,
+    "longitude": 77.3262
+  },
+  {
+    "code": "NSFT",
+    "name": "NOIDA SECTOR-15",
+    "latitude": 28.5851,
+    "longitude": 77.3116
+  },
+  {
+    "code": "NSHP",
+    "name": "NETAJI SUBHASH PLACE",
+    "latitude": 28.696,
+    "longitude": 77.1526
+  },
+  {
+    "code": "NSST",
+    "name": "NOIDA SECTOR-16",
+    "latitude": 28.5787,
+    "longitude": 77.3174
+  },
+  {
+    "code": "NUEE",
+    "name": "NEHRU ENCLAVE",
+    "latitude": 28.5458514,
+    "longitude": 77.251167
+  },
+  {
+    "code": "NV",
+    "name": "NIRMAN VIHAR",
+    "latitude": 28.6366,
+    "longitude": 77.2868
+  },
+  {
+    "code": "NWD",
+    "name": "NAWADA",
+    "latitude": 28.6202,
+    "longitude": 77.045
+  },
+  {
+    "code": "OFDB",
+    "name": "OLD FARIDABAD",
+    "latitude": 28.4102041,
+    "longitude": 77.3086392
+  },
+  {
+    "code": "OKBS",
+    "name": "OKHLA BIRD SANCTUARY",
+    "latitude": 28.5530441,
+    "longitude": 77.3201621
+  },
+  {
+    "code": "OKNS",
+    "name": "OKHLA NSIC",
+    "latitude": 28.5544365,
+    "longitude": 77.2648578
+  },
+  {
+    "code": "OVA",
+    "name": "OKHLA VIHAR",
+    "latitude": 28.5614626,
+    "longitude": 77.2919823
+  },
+  {
+    "code": "PAGI",
+    "name": "PEERAGARHI",
+    "latitude": 28.6798828,
+    "longitude": 77.0910404
+  },
+  {
+    "code": "PALM",
+    "name": "PALAM",
+    "latitude": 28.5889555,
+    "longitude": 77.0806434
+  },
+  {
+    "code": "PBGA",
+    "name": "PUNJABI BAGH",
+    "latitude": 28.6729291,
+    "longitude": 77.1438705
+  },
+  {
+    "code": "PBGH",
+    "name": "PULBANGASH",
+    "latitude": 28.6664,
+    "longitude": 77.2074
+  },
+  {
+    "code": "PBGW",
+    "name": "PUNJABI BAGH WEST",
+    "latitude": 28.6727751,
+    "longitude": 77.136418
+  },
+  {
+    "code": "PH1",
+    "name": "PHASE-1",
+    "latitude": 28.4706,
+    "longitude": 77.0932
+  },
+  {
+    "code": "PHVR",
+    "name": "PRASHANT VIHAR",
+    "latitude": 28.713198,
+    "longitude": 77.138755
+  },
+  {
+    "code": "PN",
+    "name": "PATEL NAGAR",
+    "latitude": 28.645,
+    "longitude": 77.1693
+  },
+  {
+    "code": "PRA",
+    "name": "PRATAP NAGAR",
+    "latitude": 28.6666,
+    "longitude": 77.1989
+  },
+  {
+    "code": "PSPK",
+    "name": "PANCHSHEEL PARK",
+    "latitude": 28.5422964,
+    "longitude": 77.2185052
+  },
+  {
+    "code": "PTCK",
+    "name": "PATEL CHOWK",
+    "latitude": 28.6233,
+    "longitude": 77.2145
+  },
+  {
+    "code": "PTMD",
+    "name": "SUPREME COURT",
+    "latitude": 28.6233,
+    "longitude": 77.2427
+  },
+  {
+    "code": "PTP",
+    "name": "MADHUBAN CHOWK (earlier PITAMPURA)",
+    "latitude": 28.7031,
+    "longitude": 77.1325
+  },
+  {
+    "code": "PTVR",
+    "name": "PREET VIHAR",
+    "latitude": 28.6419,
+    "longitude": 77.2956
+  },
+  {
+    "code": "PVE",
+    "name": "PASCHIM VIHAR EAST",
+    "latitude": 28.6773312,
+    "longitude": 77.1101289
+  },
+  {
+    "code": "PVW",
+    "name": "PASCHIM VIHAR WEST",
+    "latitude": 28.678829,
+    "longitude": 77.0994732
+  },
+  {
+    "code": "QM",
+    "name": "QUTAB MINAR",
+    "latitude": 28.5129,
+    "longitude": 77.1863
+  },
+  {
+    "code": "RCK",
+    "name": "RAJIV CHOWK",
+    "latitude": 28.633,
+    "longitude": 77.2194
+  },
+  {
+    "code": "RDPK",
+    "name": "RAJDHANI PARK",
+    "latitude": 28.6822794,
+    "longitude": 77.0418183
+  },
+  {
+    "code": "RG",
+    "name": "RAJOURI GARDEN",
+    "latitude": 28.649,
+    "longitude": 77.1227
+  },
+  {
+    "code": "RHE",
+    "name": "ROHINI",
+    "latitude": 28.7077,
+    "longitude": 77.1259
+  },
+  {
+    "code": "RHW",
+    "name": "DR. BABA SAHEB AMBEDKAR HOSPITAL",
+    "latitude": 28.7149,
+    "longitude": 77.1155
+  },
+  {
+    "code": "RI",
+    "name": "RITHALA",
+    "latitude": 28.7208,
+    "longitude": 77.1072
+  },
+  {
+    "code": "RISE",
+    "name": "ROHINI SECTOR - 18, 19",
+    "latitude": 28.7327,
+    "longitude": 77.1341
+  },
+  {
+    "code": "RJBH",
+    "name": "RAJ BAGH",
+    "latitude": 28.6808,
+    "longitude": 77.3439
+  },
+  {
+    "code": "RJNM",
+    "name": "MAJOR MOHIT SHARMA RAJENDRA NAGAR",
+    "latitude": 28.6776,
+    "longitude": 77.3581
+  },
+  {
+    "code": "RKAM",
+    "name": "RAMAKRISHNA ASHRAM MARG",
+    "latitude": 28.6392,
+    "longitude": 77.2086
+  },
+  {
+    "code": "RKPM",
+    "name": "R.K.PURAM",
+    "latitude": 28.5503497,
+    "longitude": 77.1851486
+  },
+  {
+    "code": "RN",
+    "name": "RAMESH NAGAR",
+    "latitude": 28.6527,
+    "longitude": 77.1315
+  },
+  {
+    "code": "RP",
+    "name": "RAJENDRA PLACE",
+    "latitude": 28.6425,
+    "longitude": 77.1782
+  },
+  {
+    "code": "S53",
+    "name": "SECTOR-53-54",
+    "latitude": 28.4464,
+    "longitude": 77.0982
+  },
+  {
+    "code": "S55",
+    "name": "SECTOR 55-56",
+    "latitude": 28.4234,
+    "longitude": 77.1052
+  },
+  {
+    "code": "SABR",
+    "name": "SADAR BAZAR CANTONMENT",
+    "latitude": 28.5764632,
+    "longitude": 77.1114814
+  },
+  {
+    "code": "SAKP",
+    "name": "SHAKURPUR",
+    "latitude": 28.6857703,
+    "longitude": 77.1474327
+  },
+  {
+    "code": "SAKT",
+    "name": "SAKET",
+    "latitude": 28.5211,
+    "longitude": 77.2022
+  },
+  {
+    "code": "SFNN",
+    "name": "SECTOR - 59 NOIDA",
+    "latitude": 28.6064,
+    "longitude": 77.3731
+  },
+  {
+    "code": "SFTN",
+    "name": "SECTOR - 52 NOIDA",
+    "latitude": 28.5867,
+    "longitude": 77.3728
+  },
+  {
+    "code": "SHD",
+    "name": "SHAHDARA",
+    "latitude": 28.6735,
+    "longitude": 77.2899
+  },
+  {
+    "code": "SHDN",
+    "name": "SHAHEED NAGAR",
+    "latitude": 28.6766,
+    "longitude": 77.3338
+  },
+  {
+    "code": "SHPK",
+    "name": "SHASTRI PARK",
+    "latitude": 28.6683,
+    "longitude": 77.2503
+  },
+  {
+    "code": "SHT",
+    "name": "SHASTRI NAGAR",
+    "latitude": 28.6701,
+    "longitude": 77.1813
+  },
+  {
+    "code": "SHVP",
+    "name": "SHIVAJI PARK",
+    "latitude": 28.674939,
+    "longitude": 77.1283933
+  },
+  {
+    "code": "SJSU",
+    "name": "SHIVAJI STADIUM",
+    "latitude": 28.6287699,
+    "longitude": 77.2114121
+  },
+  {
+    "code": "SKRP",
+    "name": "SIKANDERPUR",
+    "latitude": 28.4813,
+    "longitude": 77.0931
+  },
+  {
+    "code": "SKVR",
+    "name": "SHANKAR VIHAR",
+    "latitude": 28.5608173,
+    "longitude": 77.1381563
+  },
+  {
+    "code": "SLAP",
+    "name": "SEELAMPUR",
+    "latitude": 28.6699,
+    "longitude": 77.2666
+  },
+  {
+    "code": "SLTP",
+    "name": "SULTANPUR",
+    "latitude": 28.4991,
+    "longitude": 77.1612
+  },
+  {
+    "code": "SMBG",
+    "name": "SHALIMAR BAGH",
+    "latitude": 28.702018,
+    "longitude": 77.1625815
+  },
+  {
+    "code": "SMPK",
+    "name": "SHYAM PARK",
+    "latitude": 28.6782,
+    "longitude": 77.3702
+  },
+  {
+    "code": "SMSM",
+    "name": "MAHARAJA SURAJMAL STADIUM",
+    "latitude": 28.68182,
+    "longitude": 77.0717713
+  },
+  {
+    "code": "SN",
+    "name": "SUBHASH NAGAR",
+    "latitude": 28.6404,
+    "longitude": 77.1049
+  },
+  {
+    "code": "SNVH",
+    "name": "SONIA VIHAR",
+    "latitude": 28.708431,
+    "longitude": 77.242124
+  },
+  {
+    "code": "SOEN",
+    "name": "SOUTH EXTENSION",
+    "latitude": 28.5686386,
+    "longitude": 77.2180074
+  },
+  {
+    "code": "SOJI",
+    "name": "SAROJINI NAGAR",
+    "latitude": 28.5757221,
+    "longitude": 77.1955806
+  },
+  {
+    "code": "SOOG",
+    "name": "SOORGHAT",
+    "latitude": 28.710449573671905,
+    "longitude": 77.23041226878645
+  },
+  {
+    "code": "SP",
+    "name": "SHADIPUR",
+    "latitude": 28.6516,
+    "longitude": 77.1582
+  },
+  {
+    "code": "SPBI",
+    "name": "SAMAYPUR BADLI",
+    "latitude": 28.7446,
+    "longitude": 77.1383
+  },
+  {
+    "code": "SRAI",
+    "name": "SARAI",
+    "latitude": 28.4780481,
+    "longitude": 77.3028175
+  },
+  {
+    "code": "SRSM",
+    "name": "SATGURU RAM SINGH MARG",
+    "latitude": 28.66213,
+    "longitude": 77.1554713
+  },
+  {
+    "code": "SSON",
+    "name": "SECTOR - 61 NOIDA",
+    "latitude": 28.5976,
+    "longitude": 77.3701
+  },
+  {
+    "code": "SSTN",
+    "name": "SECTOR - 62 NOIDA",
+    "latitude": 28.617,
+    "longitude": 77.3736
+  },
+  {
+    "code": "STFN",
+    "name": "SECTOR - 34 NOIDA",
+    "latitude": 28.5801,
+    "longitude": 77.3635
+  },
+  {
+    "code": "STTA",
+    "name": "SECTOR-28",
+    "latitude": 28.43838,
+    "longitude": 77.3067493
+  },
+  {
+    "code": "STVR",
+    "name": "SARITA VIHAR",
+    "latitude": 28.5294337,
+    "longitude": 77.2861724
+  },
+  {
+    "code": "SUL",
+    "name": "SECTOR-42-43",
+    "latitude": 28.4574,
+    "longitude": 77.0947
+  },
+  {
+    "code": "SVMB",
+    "name": "SIR M. VISHWESHWARAIAH MOTI BAGH",
+    "latitude": 28.578504,
+    "longitude": 77.1735373
+  },
+  {
+    "code": "SVVR",
+    "name": "SHIV VIHAR",
+    "latitude": 28.7215468,
+    "longitude": 77.2883255
+  },
+  {
+    "code": "TG",
+    "name": "TAGORE GARDEN",
+    "latitude": 28.6438,
+    "longitude": 77.1129
+  },
+  {
+    "code": "TKBR",
+    "name": "TIKRI BORDER",
+    "latitude": 28.688233,
+    "longitude": 76.9620993
+  },
+  {
+    "code": "TKDS",
+    "name": "TUGHLAKABAD STATION",
+    "latitude": 28.5031672,
+    "longitude": 77.2963205
+  },
+  {
+    "code": "TKLM",
+    "name": "TIKRI KALAN",
+    "latitude": 28.68688,
+    "longitude": 76.9750813
+  },
+  {
+    "code": "TKPR",
+    "name": "TRILOKPURI-SANJAY LAKE",
+    "latitude": 28.6134317,
+    "longitude": 77.3077957
+  },
+  {
+    "code": "TN",
+    "name": "TILAK NAGAR",
+    "latitude": 28.6366,
+    "longitude": 77.0965
+  },
+  {
+    "code": "TZI",
+    "name": "TIS HAZARI",
+    "latitude": 28.6671,
+    "longitude": 77.2165
+  },
+  {
+    "code": "UDB",
+    "name": "SEVA TEERTH (earlier UDYOG BHAWAN))",
+    "latitude": 28.611,
+    "longitude": 77.2122
+  },
+  {
+    "code": "UNE",
+    "name": "UTTAM NAGAR EAST",
+    "latitude": 28.6248,
+    "longitude": 77.0653
+  },
+  {
+    "code": "UNRG",
+    "name": "UDYOG NAGAR",
+    "latitude": 28.6810606,
+    "longitude": 77.0787957
+  },
+  {
+    "code": "UNW",
+    "name": "UTTAM NAGAR WEST",
+    "latitude": 28.6218,
+    "longitude": 77.0558
+  },
+  {
+    "code": "VASI",
+    "name": "VAISHALI",
+    "latitude": 28.6498,
+    "longitude": 77.3397
+  },
+  {
+    "code": "VENT",
+    "name": "EAST VINOD NAGAR-MAYUR VIHAR -II",
+    "latitude": 28.620363,
+    "longitude": 77.3023292
+  },
+  {
+    "code": "VNNR",
+    "name": "MANDAWALI - WEST VINOD NAGAR",
+    "latitude": 28.624877,
+    "longitude": 77.3021833
+  },
+  {
+    "code": "VNPR",
+    "name": "VINOBAPURI",
+    "latitude": 28.5655297,
+    "longitude": 77.2485991
+  },
+  {
+    "code": "VS",
+    "name": "VIDHAN SABHA",
+    "latitude": 28.6878,
+    "longitude": 77.2216
+  },
+  {
+    "code": "VTVR",
+    "name": "VASANT VIHAR",
+    "latitude": 28.5581039,
+    "longitude": 77.1603043
+  },
+  {
+    "code": "VW",
+    "name": "VISHWAVIDYALAYA",
+    "latitude": 28.6952,
+    "longitude": 77.2145
+  },
+  {
+    "code": "WC",
+    "name": "WELCOME",
+    "latitude": 28.6718,
+    "longitude": 77.2777
+  },
+  {
+    "code": "YB",
+    "name": "YAMUNA BANK",
+    "latitude": 28.6233,
+    "longitude": 77.2679
+  },
+  {
+    "code": "YMVR",
+    "name": "YAMUNA VIHAR",
+    "latitude": 28.702367,
+    "longitude": 77.277337
+  }
+]
