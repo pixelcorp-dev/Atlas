@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import Co2ImpactDialog from './components/Co2ImpactDialog';
-import ControlsBar from './components/ControlsBar';
 import MathDrawer from './components/MathDrawer';
 import MapPicker from './components/MapPicker';
 import MonthlyDashboard from './components/MonthlyDashboard';
@@ -9,7 +8,7 @@ import { PrivacyPolicy } from './components/PrivacyPolicy';
 import RecommendationCard from './components/RecommendationCard';
 import TodayCard from './components/TodayCard';
 import { fetchAqiGrid, type AqiCell } from './lib/aqiGrid';
-import { CORRIDORS, customCorridor } from './lib/corridors';
+import { fareCityFor } from './lib/fares';
 import {
   entryFromRecommendation,
   monthKey,
@@ -27,37 +26,39 @@ import {
   saveTrips,
 } from './lib/storage';
 import type {
-  Corridor,
   DayWeather,
   Destination,
-  FareCity,
+  Origin,
   Recommendation,
   UserProfile,
   WeatherStatus,
 } from './lib/types';
 import { loadToday, toIsoDate } from './lib/weather';
 
-function readSavedCorridor(): Corridor | null {
+const DEFAULT_ORIGIN: Origin = {
+  latitude: 28.6315,
+  longitude: 77.2167,
+  label: 'Connaught Place, Delhi',
+};
+
+function readSavedOrigin(): Origin | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.location);
     if (!raw) return null;
     const data = JSON.parse(raw) as Record<string, unknown>;
     if (!data || typeof data !== 'object') return null;
-    const { id, city, name, latitude, longitude, fareCity } = data;
-    if (typeof id !== 'string' || typeof city !== 'string' || typeof name !== 'string') {
-      return null;
-    }
+    const { latitude, longitude, label, city, name } = data;
     if (typeof latitude !== 'number' || !Number.isFinite(latitude)) return null;
     if (typeof longitude !== 'number' || !Number.isFinite(longitude)) return null;
-    if (fareCity !== 'delhi' && fareCity !== 'mumbai' && fareCity !== null) return null;
-    return {
-      id,
-      city,
-      name,
-      latitude,
-      longitude,
-      fareCity: fareCity as FareCity | null,
-    };
+    const text =
+      typeof label === 'string' && label
+        ? label
+        : typeof city === 'string' && city
+          ? city
+          : typeof name === 'string' && name
+            ? name
+            : 'Origin';
+    return { latitude, longitude, label: text };
   } catch {
     return null;
   }
@@ -82,9 +83,7 @@ function readSavedDestination(): Destination | null {
 export default function App() {
   const [profile, setProfile] = useState<UserProfile | null>(() => readProfile());
   const [showPrivacy, setShowPrivacy] = useState(false);
-  const [location, setLocation] = useState<Corridor>(
-    () => readSavedCorridor() ?? CORRIDORS[0],
-  );
+  const [origin, setOrigin] = useState<Origin>(() => readSavedOrigin() ?? DEFAULT_ORIGIN);
   const [destination, setDestination] = useState<Destination | null>(() =>
     readSavedDestination(),
   );
@@ -98,7 +97,6 @@ export default function App() {
     'idle',
   );
   const [trips, setTrips] = useState<Record<string, TripLogEntry>>(() => readTrips());
-  const [mapOpen, setMapOpen] = useState(false);
   const [co2Open, setCo2Open] = useState(false);
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 760 : false,
@@ -110,13 +108,18 @@ export default function App() {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  const currentGridKey = `${location.latitude},${location.longitude},${destination?.latitude ?? ''},${destination?.longitude ?? ''}`;
+  const fareCity = useMemo(
+    () => fareCityFor(origin.latitude, origin.longitude),
+    [origin.latitude, origin.longitude],
+  );
+
+  const currentGridKey = `${origin.latitude},${origin.longitude},${destination?.latitude ?? ''},${destination?.longitude ?? ''}`;
 
   useEffect(() => {
     if (!profile) return;
     let cancelled = false;
     setWeatherStatus('loading');
-    loadToday(location.latitude, location.longitude).then(({ weather: next, status }) => {
+    loadToday(origin.latitude, origin.longitude).then(({ weather: next, status }) => {
       if (cancelled) return;
       setWeather(next);
       setWeatherStatus(status);
@@ -124,7 +127,7 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [profile, location.latitude, location.longitude]);
+  }, [profile, origin.latitude, origin.longitude]);
 
   useEffect(() => {
     if (!profile) return;
@@ -133,7 +136,7 @@ export default function App() {
     setAqiStatus('loading');
     setAqiCells(null);
     fetchAqiGrid(
-      { latitude: location.latitude, longitude: location.longitude },
+      { latitude: origin.latitude, longitude: origin.longitude },
       destination
         ? { latitude: destination.latitude, longitude: destination.longitude }
         : null,
@@ -152,8 +155,8 @@ export default function App() {
     };
   }, [
     profile,
-    location.latitude,
-    location.longitude,
+    origin.latitude,
+    origin.longitude,
     destination?.latitude,
     destination?.longitude,
     currentGridKey,
@@ -180,9 +183,9 @@ export default function App() {
     setRecommendation(null);
     setRouteStatus('loading');
     planTrip({
-      origin: { latitude: location.latitude, longitude: location.longitude },
+      origin: { latitude: origin.latitude, longitude: origin.longitude },
       destination,
-      fareCity: location.fareCity,
+      fareCity,
       weather,
       primaryMode: profile.primaryMode,
       aqiGrid: aqiCells,
@@ -202,9 +205,9 @@ export default function App() {
     };
   }, [
     profile?.primaryMode,
-    location.latitude,
-    location.longitude,
-    location.fareCity,
+    origin.latitude,
+    origin.longitude,
+    fareCity,
     destination?.latitude,
     destination?.longitude,
     weatherStatus,
@@ -232,11 +235,11 @@ export default function App() {
   useEffect(() => {
     if (!profile) return;
     try {
-      localStorage.setItem(STORAGE_KEYS.location, JSON.stringify(location));
+      localStorage.setItem(STORAGE_KEYS.location, JSON.stringify(origin));
     } catch {
       // ignore storage errors
     }
-  }, [profile, location]);
+  }, [profile, origin]);
 
   useEffect(() => {
     if (!profile) return;
@@ -269,6 +272,13 @@ export default function App() {
     );
   }
 
+  const weatherStatusText =
+    weatherStatus === 'loading'
+      ? "Fetching today's weather…"
+      : weatherStatus === 'live'
+        ? 'Live today'
+        : 'Weather unavailable';
+
   return (
     <div className="app">
       <header className="masthead">
@@ -294,74 +304,38 @@ export default function App() {
         </p>
       </header>
 
-      <ControlsBar
-        corridors={CORRIDORS}
-        location={location}
-        weatherStatus={weatherStatus}
-        onPickCorridor={(corridor) => {
-          setLocation(corridor);
-          setDestination(null);
-        }}
-        onPickPlace={(place) => {
-          setLocation(customCorridor(place));
-          setDestination(null);
-        }}
-      />
-
-      <section className="map-section" aria-label="Destination map">
-        <div className="map-section__bar">
-          <button
-            type="button"
-            className="btn btn--solid"
-            onClick={() => setMapOpen((open) => !open)}
-          >
-            {mapOpen ? 'Hide map' : 'Set destination on map'}
-          </button>
-          <p className="hint">
-            {destination
-              ? `Destination: ${destination.label}`
-              : 'No destination set yet. Open the map to choose one.'}
-          </p>
-        </div>
-        {mapOpen && (
-          <>
-            <p className="hint">
-              Click the map or search to set a destination.
-              {location.city === 'My location' ? ' You are here.' : ''}
-            </p>
-            <MapPicker
-              origin={{ latitude: location.latitude, longitude: location.longitude }}
-              destination={destination}
-              onOriginChange={(next) => {
-                setLocation({
-                  id: 'my-location',
-                  city: 'My location',
-                  name: 'My location (GPS)',
-                  latitude: next.latitude,
-                  longitude: next.longitude,
-                  fareCity: null,
-                });
-                setDestination(null);
-              }}
-              onDestination={(next) => setDestination(next)}
-              routeGeometry={recommendation?.best.route?.geometry ?? null}
-              aqiCells={aqiCells ?? []}
-              aqiStatus={aqiStatus}
-              routeNotice={
-                recommendation && recommendation.best.route == null
-                  ? `${MODE_BY_ID[recommendation.best.mode].label} does not provide route geometry; only the destination and AQI areas are shown.`
-                  : null
-              }
-            />
-          </>
-        )}
+      <section className="map-section" aria-labelledby="map-heading">
+        <header className="map-section__head">
+          <div className="section-head">
+            <span className="section-head__num">01</span>
+            <h2 id="map-heading">Map</h2>
+          </div>
+          <span className={`status-chip status-chip--${weatherStatus}`} aria-live="polite">
+            <span className="status-dot" aria-hidden="true" />
+            {weatherStatusText}
+          </span>
+        </header>
+        <MapPicker
+          origin={origin}
+          destination={destination}
+          onOriginChange={(next) => setOrigin(next)}
+          onDestination={(next) => setDestination(next)}
+          routeGeometry={recommendation?.best.route?.geometry ?? null}
+          aqiCells={aqiCells ?? []}
+          aqiStatus={aqiStatus}
+          routeNotice={
+            recommendation && recommendation.best.route == null
+              ? `${MODE_BY_ID[recommendation.best.mode].label} does not provide route geometry; only the destination and AQI areas are shown.`
+              : null
+          }
+        />
       </section>
 
       <main className="layout">
         <div className="layout__main">
           <section aria-labelledby="today-heading">
             <div className="section-head">
-              <span className="section-head__num">01</span>
+              <span className="section-head__num">02</span>
               <h2 id="today-heading">Today</h2>
             </div>
             <TodayCard weather={weather} status={weatherStatus} />
@@ -369,7 +343,7 @@ export default function App() {
 
           <section aria-labelledby="best-heading">
             <div className="section-head">
-              <span className="section-head__num">02</span>
+              <span className="section-head__num">03</span>
               <h2 id="best-heading">Your commute</h2>
             </div>
             <RecommendationCard
@@ -382,7 +356,7 @@ export default function App() {
 
           <section aria-labelledby="monthly-heading">
             <div className="section-head">
-              <span className="section-head__num">03</span>
+              <span className="section-head__num">04</span>
               <h2 id="monthly-heading">This month</h2>
             </div>
             <MonthlyDashboard summary={monthly} />
@@ -398,7 +372,7 @@ export default function App() {
                 <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">
                   Open-Meteo
                 </a>{' '}
-                — today&apos;s weather and air quality.
+                — today&apos;s weather, air quality, and the AQI map grid.
               </li>
               <li>
                 <a href="https://photon.komoot.io/" target="_blank" rel="noreferrer">

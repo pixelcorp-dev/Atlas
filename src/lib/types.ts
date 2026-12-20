@@ -19,16 +19,13 @@ export interface DayWeather {
   source: 'live';
 }
 
-export interface Corridor {
-  id: string;
-  city: string;
-  name: string;
+export interface Destination {
   latitude: number;
   longitude: number;
-  fareCity: FareCity | null;
+  label: string;
 }
 
-export interface Destination {
+export interface Origin {
   latitude: number;
   longitude: number;
   label: string;
@@ -38,13 +35,6 @@ export interface WeatherThresholds {
   rainBlockProb: number;
   aqiBlock: number;
   heatBlockC: number;
-}
-
-export interface GeoPlace {
-  name: string;
-  latitude: number;
-  longitude: number;
-  admin1?: string;
 }
 
 export interface FareQuote {

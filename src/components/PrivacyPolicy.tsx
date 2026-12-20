@@ -19,7 +19,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
               <code>vv:profile</code> — your preferred vehicle and the time you finished setup.
             </li>
             <li>
-              <code>vv:location</code> — your chosen origin city.
+              <code>vv:location</code> — your map origin coordinates and label.
             </li>
             <li>
               <code>vv:destination</code> — your chosen destination and its label.
@@ -38,7 +38,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
             these services so the app can show the map, weather, routes, fares, and road classes:
           </p>
           <ul>
-            <li>Open-Meteo — weather, air quality, the AQI map grid, and city search.</li>
+            <li>Open-Meteo — weather, air quality, and the AQI map grid.</li>
             <li>photon.komoot.io — destination search and naming the origin area.</li>
             <li>openstreetmap.org — map tile images.</li>
             <li>routing.openstreetmap.de — car, bike, and walking routes.</li>

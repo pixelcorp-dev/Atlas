@@ -6,7 +6,7 @@
 
 ## 1. Goal
 
-Show the user only today's weather and air quality, one best commute option based on real routes and real fares, an AQI-colored map with AQI-aware routes, and a monthly dashboard of CO₂ cut, reduction rate, money saved, distance, and active days. First-time visitors complete a Get Started page, then a setup page with a preferred-vehicle dropdown. The vehicle choice is a preference only. A privacy policy explains local storage and third-party requests.
+Show the user only today's weather and air quality, one best commute option based on real routes and real fares, an AQI-colored map with AQI-aware routes, and a monthly dashboard of CO₂ cut, reduction rate, money saved, distance, and active days. The map is the main feature: it is always visible at the top, and origin and destination are picked on the map. There is no city selector. First-time visitors complete a Get Started page, then a setup page with a preferred-vehicle dropdown. The vehicle choice is a preference only. A privacy policy explains local storage and third-party requests.
 
 ## 2. Non-goals
 
@@ -66,6 +66,7 @@ Fares come only from `src/data/fares.ts` or a provider response. Each quote incl
 - Round each one-way fare to the nearest rupee. Round-trip fare is `2 ×` the rounded one-way fare.
 - Delhi Metro journey time and fare may come from the DMRC API response. Its fare is one-way and is doubled for the round trip.
 - No fare table exists for Mumbai metro or for other cities. Paid modes without a verified quote are excluded.
+- The fare city comes from the map origin coordinates: Delhi NCR bounds (`28.0–29.1` lat, `76.6–77.9` lon) use `delhi`, Mumbai bounds (`18.8–19.5` lat, `72.6–73.4` lon) use `mumbai`, and other origins use `null`.
 
 ## 6. Real routing providers
 
@@ -109,11 +110,12 @@ Fares come only from `src/data/fares.ts` or a provider response. Each quote incl
 
 ## 10. Onboarding and privacy
 
-- Local storage keys: `vv:profile`, `vv:location`, `vv:destination`, `vv:trips`. All access is wrapped in `try/catch`.
+- Local storage keys: `vv:profile`, `vv:location` (origin coordinates and label), `vv:destination`, `vv:trips`. All access is wrapped in `try/catch`.
 - No profile: show the Get Started page with a short privacy summary, "Read privacy policy", and "Get started".
 - Get Started opens the setup page: heading "Set up your commute", copy "Pick the vehicle you prefer to travel with. This is only a preference: it breaks ties only when options have the same CO₂, fare, and time.", label "Preferred vehicle", a `<select>` with Walking, Cycling, Bus, Metro, Car / taxi, a placeholder "Choose one", and "Start using Verdant Voyage" disabled until a choice is made.
 - Saving the profile stores `{ primaryMode, onboardedAt }` in `vv:profile` and opens the main app. Later visits skip onboarding.
-- Privacy policy page sections: what stays in the browser, what leaves the browser, what is not collected, how to delete data, and data-source links. It lists Open-Meteo (weather, air quality, AQI map grid, city search), Photon (`photon.komoot.io` for destination search and origin naming), `openstreetmap.org` map tiles, OSRM, Reclaim, DMRC through the same-origin proxy, and Overpass.
+- The app has no city presets, city dropdown, or city search field. The map is always open at the top and is the main feature. The origin starts at Connaught Place, Delhi when no saved origin exists, and changes when the user clicks "Use my location" or picks an origin point on the map. Destination search and clicking the map in destination mode set the destination.
+- Privacy policy page sections: what stays in the browser, what leaves the browser, what is not collected, how to delete data, and data-source links. It lists Open-Meteo (weather, air quality, AQI map grid), Photon (`photon.komoot.io` for destination search and origin naming), `openstreetmap.org` map tiles, OSRM, Reclaim, DMRC through the same-origin proxy, and Overpass.
 - The preferred vehicle breaks ties only after CO₂, fare, and time are equal.
 
 ## 11. Data honesty and attribution
@@ -135,7 +137,8 @@ Fares come only from `src/data/fares.ts` or a provider response. Each quote incl
 7. Cities without a fare table show only walk and cycle options, never a guessed bus, metro, or taxi fare.
 8. Active and cab routes use area AQI and road classes when they exist; active routes fall back to regional PM2.5, then to the fastest route, with truthful copy.
 9. Monthly dashboard shows the current month's round-trip distance, CO₂ cut, reduction percent, money saved, and walking or cycling days, and survives reload.
-10. Keyboard-only use reaches onboarding, privacy policy, setup, city controls, map controls, destination search, and the CO₂ impact dialog.
+10. Keyboard-only use reaches onboarding, privacy policy, setup, map controls, destination search, and the CO₂ impact dialog.
 11. The map shows light-blue low-AQI cells and red high-AQI cells with a legend, and routes use the lower-AQI alternative when it passes the detour and savings rules.
 12. Changing the destination clears the old route line and old recommendation while the new route plans; reopening the map restores the saved destination flag.
 13. The vehicle preference never overrides a lower-CO₂, lower-fare, or faster option; component, dialog, and drawer copy match the calculated round-trip and one-way values.
+14. The app has no city presets, city dropdown, or city search field. The map is always visible at the top, origin and destination can be set on it, and the fare city is derived from the origin coordinates.

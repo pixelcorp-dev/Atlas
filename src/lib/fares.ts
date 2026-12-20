@@ -24,6 +24,29 @@ function quote(amount: number, rule: { operator: string; sourceUrl: string; veri
   };
 }
 
+const DELHI_BOUNDS = { minLat: 28.0, maxLat: 29.1, minLon: 76.6, maxLon: 77.9 };
+const MUMBAI_BOUNDS = { minLat: 18.8, maxLat: 19.5, minLon: 72.6, maxLon: 73.4 };
+
+function inBounds(
+  latitude: number,
+  longitude: number,
+  bounds: { minLat: number; maxLat: number; minLon: number; maxLon: number },
+): boolean {
+  return (
+    latitude >= bounds.minLat &&
+    latitude <= bounds.maxLat &&
+    longitude >= bounds.minLon &&
+    longitude <= bounds.maxLon
+  );
+}
+
+export function fareCityFor(latitude: number, longitude: number): FareCity | null {
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+  if (inBounds(latitude, longitude, DELHI_BOUNDS)) return 'delhi';
+  if (inBounds(latitude, longitude, MUMBAI_BOUNDS)) return 'mumbai';
+  return null;
+}
+
 export function oneWayFare(
   city: FareCity | null,
   mode: ModeId,

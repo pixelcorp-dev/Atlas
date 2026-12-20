@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import type { AqiCell } from '../lib/aqiGrid';
 import { AQI_MAP_LEGEND, aqiMapColor } from '../lib/weather';
-import type { Destination, LatLng, RouteResult } from '../lib/types';
+import type { Destination, LatLng, Origin, RouteResult } from '../lib/types';
 
 interface Props {
   origin: LatLng;
   destination: Destination | null;
-  onOriginChange?: (origin: LatLng) => void;
+  onOriginChange?: (origin: Origin) => void;
   onDestination: (dest: Destination | null) => void;
   routeGeometry?: RouteResult['geometry'] | null;
   aqiCells: readonly AqiCell[];
@@ -33,9 +33,13 @@ export default function MapPicker({
   const flagIconRef = useRef<any>(null);
   const onDestinationRef = useRef(onDestination);
   onDestinationRef.current = onDestination;
+  const onOriginRef = useRef(onOriginChange);
+  onOriginRef.current = onOriginChange;
   const originRef = useRef(origin);
   originRef.current = origin;
+  const pickModeRef = useRef<'destination' | 'origin'>('destination');
   const placeDestinationRef = useRef<(lat: number, lng: number, label: string) => void>(() => {});
+  const placeOriginRef = useRef<(lat: number, lng: number) => void>(() => {});
 
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<
@@ -43,6 +47,8 @@ export default function MapPicker({
   >([]);
   const [searching, setSearching] = useState(false);
   const [locating, setLocating] = useState(false);
+  const [pickMode, setPickMode] = useState<'destination' | 'origin'>('destination');
+  pickModeRef.current = pickMode;
 
   // Create map once.
   useEffect(() => {
@@ -80,7 +86,11 @@ export default function MapPicker({
     routeLayerRef.current = L.layerGroup().addTo(map);
 
     map.on('click', (e: any) => {
-      placeDestinationRef.current(e.latlng.lat, e.latlng.lng, 'Dropped pin');
+      if (pickModeRef.current === 'origin') {
+        placeOriginRef.current(e.latlng.lat, e.latlng.lng);
+      } else {
+        placeDestinationRef.current(e.latlng.lat, e.latlng.lng, 'Dropped pin');
+      }
     });
 
     mapRef.current = map;
@@ -191,6 +201,17 @@ export default function MapPicker({
   }
   placeDestinationRef.current = placeDestination;
 
+  function placeOrigin(lat: number, lng: number) {
+    const map = mapRef.current;
+    if (!map) return;
+    if (originMarkerRef.current) {
+      originMarkerRef.current.setLatLng([lat, lng]);
+      originMarkerRef.current.bindPopup('Origin').openPopup();
+    }
+    onOriginRef.current?.({ latitude: lat, longitude: lng, label: 'Pinned origin' });
+  }
+  placeOriginRef.current = placeOrigin;
+
   async function handleSearch(e: React.FormEvent) {
     e.preventDefault();
     const name = query.trim();
@@ -276,7 +297,9 @@ export default function MapPicker({
       (pos) => {
         const lat = pos.coords.latitude;
         const lng = pos.coords.longitude;
-        if (onOriginChange) onOriginChange({ latitude: lat, longitude: lng });
+        if (onOriginChange) {
+          onOriginChange({ latitude: lat, longitude: lng, label: 'My location' });
+        }
         const map = mapRef.current;
         if (map) map.setView([lat, lng], 13);
         if (originMarkerRef.current) {
@@ -302,7 +325,7 @@ export default function MapPicker({
   const hasAqi = aqiCells.some((cell) => cell.aqi != null);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div className="map-picker" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       <div
         style={{
           border: '2px solid var(--ink)',
@@ -348,6 +371,24 @@ export default function MapPicker({
             Clear
           </button>
         </form>
+        <div className="map-pick-toggle" role="group" aria-label="What a map click sets">
+          <button
+            type="button"
+            className="btn btn--secondary"
+            aria-pressed={pickMode === 'destination'}
+            onClick={() => setPickMode('destination')}
+          >
+            Pick destination
+          </button>
+          <button
+            type="button"
+            className="btn btn--secondary"
+            aria-pressed={pickMode === 'origin'}
+            onClick={() => setPickMode('origin')}
+          >
+            Pick origin
+          </button>
+        </div>
         {results.length > 0 && (
           <ul
             style={{
@@ -392,14 +433,15 @@ export default function MapPicker({
           </ul>
         )}
         <p className="hint" style={{ margin: 0 }}>
-          Or click on the map to set a destination point.
+          Click the map to set the {pickMode === 'origin' ? 'origin' : 'destination'}. Search sets
+          the destination.
         </p>
       </div>
       <div
         ref={containerRef}
         style={{
           width: '100%',
-          height: '360px',
+          height: 'clamp(380px, 58vh, 620px)',
           borderRadius: '8px',
           border: '2px solid var(--ink)',
         }}

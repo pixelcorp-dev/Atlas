@@ -1,4 +1,4 @@
-import type { DayWeather, GeoPlace } from './types';
+import type { DayWeather } from './types';
 
 const DEFAULT_TIMEOUT_MS = 7000;
 
@@ -334,23 +334,3 @@ export async function loadToday(
   }
 }
 
-export async function geocodeCity(
-  name: string,
-  fetchImpl: typeof fetch = fetch,
-  timeoutMs: number = DEFAULT_TIMEOUT_MS,
-): Promise<GeoPlace | null> {
-  const url = new URL('https://geocoding-api.open-meteo.com/v1/search');
-  url.searchParams.set('name', name);
-  url.searchParams.set('count', '1');
-  url.searchParams.set('language', 'en');
-  url.searchParams.set('format', 'json');
-
-  const payload = await fetchJson<{
-    results?: { name: string; latitude: number; longitude: number; admin1?: string }[];
-  }>(url, fetchImpl, timeoutMs);
-  const hit = payload.results?.[0];
-  if (!hit) return null;
-  return hit.admin1
-    ? { name: hit.name, latitude: hit.latitude, longitude: hit.longitude, admin1: hit.admin1 }
-    : { name: hit.name, latitude: hit.latitude, longitude: hit.longitude };
-}

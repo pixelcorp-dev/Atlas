@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   aqiBand,
   cpcbAqiFromPollutants,
-  geocodeCity,
   loadToday,
   parseTodayWeather,
   weatherInfo,
@@ -154,25 +153,4 @@ describe('weather helpers', () => {
     expect(day.aqi).toBeNull();
   });
 
-  it('geocodes a city and handles missing or failed results', async () => {
-    const geoFetch = (payload: unknown) =>
-      (async () => ({ ok: true, json: async () => payload })) as unknown as typeof fetch;
-    const place = await geocodeCity(
-      'Pune',
-      geoFetch({
-        results: [{ name: 'Pune', latitude: 18.52, longitude: 73.85, admin1: 'Maharashtra' }],
-      }),
-    );
-    expect(place).toEqual({
-      name: 'Pune',
-      latitude: 18.52,
-      longitude: 73.85,
-      admin1: 'Maharashtra',
-    });
-    expect(await geocodeCity('Nowhere', geoFetch({ results: [] }))).toBeNull();
-    const failing = (async () => {
-      throw new Error('network down');
-    }) as unknown as typeof fetch;
-    await expect(geocodeCity('Pune', failing)).rejects.toThrow('network down');
-  });
 });
