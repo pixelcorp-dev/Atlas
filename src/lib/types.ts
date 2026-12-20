@@ -88,6 +88,7 @@ export interface ModeOption {
 
 export interface Recommendation {
   best: ModeOption;
+  options: ModeOption[];
   baseline: { co2Kg: number; fare: number | null };
   savedCo2Kg: number;
   savedFare: number | null;

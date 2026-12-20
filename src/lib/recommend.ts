@@ -89,6 +89,7 @@ export function recommend(
 
   return {
     best,
+    options: usable,
     baseline: { co2Kg: baselineCo2, fare: baselineFare },
     savedCo2Kg,
     savedFare,

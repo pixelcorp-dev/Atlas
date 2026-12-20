@@ -96,6 +96,7 @@ describe('monthly summary', () => {
       baseline: { co2Kg: 1.615, fare: 200 },
       savedCo2Kg: 1.615,
       savedFare: 200,
+      options: [],
       evaluatedModes: ['cycle', 'cab'],
       blocked: [],
     };

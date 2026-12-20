@@ -1,8 +1,9 @@
+import { useEffect, useState } from 'react';
 import { savingsText } from '../lib/copy';
 import { exposureBadgeText } from '../lib/exposure';
 import { formatCurrency, formatDuration, formatKg, formatKm } from '../lib/format';
 import { MODE_BY_ID } from '../lib/modes';
-import type { Recommendation } from '../lib/types';
+import type { ModeOption, Recommendation } from '../lib/types';
 
 type RouteStatus = 'idle' | 'loading' | 'ready' | 'error';
 
@@ -21,6 +22,13 @@ export default function RecommendationCard({
   emptyMessage,
   onShowImpact,
 }: Props) {
+  const [selectedMode, setSelectedMode] = useState<ModeOption['mode'] | null>(
+    recommendation?.best.mode ?? null,
+  );
+  useEffect(() => {
+    setSelectedMode(recommendation?.best.mode ?? null);
+  }, [recommendation?.best.mode]);
+
   if (!hasDestination) {
     return (
       <div className="best-option card">
@@ -86,6 +94,72 @@ export default function RecommendationCard({
         <a className="attribution" href={quote.sourceUrl} target="_blank" rel="noreferrer">
           {quote.operator} · verified {quote.verifiedOn}
         </a>
+      )}
+      {recommendation.options.length > 1 && (
+        <div className="best-option__compare" style={{ marginTop: 12 }}>
+          <p className="eyebrow">Compare options</p>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+            {recommendation.options.map((opt) => {
+              const meta = MODE_BY_ID[opt.mode];
+              return (
+                <button
+                  key={opt.mode}
+                  type="button"
+                  className={
+                    selectedMode === opt.mode ? 'btn btn--solid' : 'btn btn--secondary'
+                  }
+                  onClick={() => setSelectedMode(opt.mode)}
+                >
+                  {meta.icon} {meta.label}
+                </button>
+              );
+            })}
+          </div>
+          {(() => {
+            const selected =
+              recommendation.options.find((o) => o.mode === selectedMode) ?? recommendation.best;
+            const selActive = selected.mode === 'walk' || selected.mode === 'cycle';
+            const selQuote = selected.fareQuote;
+            const selExposure = selected.exposure;
+            const selBadge = selExposure ? exposureBadgeText(selExposure) : null;
+            return (
+              <dl className="best-option__stats">
+                <div>
+                  <dt>Round-trip time</dt>
+                  <dd>{formatDuration(selected.durationMin)}</dd>
+                </div>
+                <div>
+                  <dt>Each way</dt>
+                  <dd>{formatKm(selected.distanceKm)}</dd>
+                </div>
+                <div>
+                  <dt>Round-trip cost</dt>
+                  <dd>
+                    {selActive
+                      ? 'No fare'
+                      : selQuote
+                        ? formatCurrency(selQuote.amount)
+                        : 'No verified fare'}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Round-trip CO₂</dt>
+                  <dd>{formatKg(selected.co2KgRoundTrip)}</dd>
+                </div>
+                {selBadge && (
+                  <div>
+                    <dt>Air quality</dt>
+                    <dd>{selBadge}</dd>
+                  </div>
+                )}
+                <div>
+                  <dt>Summary</dt>
+                  <dd>{selected.summary}</dd>
+                </div>
+              </dl>
+            );
+          })()}
+        </div>
       )}
       {onShowImpact && (
         <button type="button" className="btn btn--secondary" onClick={onShowImpact}>
