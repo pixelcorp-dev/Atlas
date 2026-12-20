@@ -1110,6 +1110,17 @@ select {
   color: var(--muted);
 }
 
+.site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.site-footer__links a {
+  color: var(--blue);
+  font-weight: 700;
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 920px) {
   .layout {

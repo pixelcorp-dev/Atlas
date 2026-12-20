@@ -41,6 +41,10 @@ describe('Delhi Metro', () => {
     expect(parseMetroJourney({ ...journey, service_available: false })).toBeNull();
   });
 
+  it('parses HH:MM:SS journey times', () => {
+    expect(parseMetroJourney({ ...journey, total_time: '00:38:26' })?.durationMin).toBe(38.4);
+  });
+
   it('calls the same-origin DMRC proxy from the browser', async () => {
     let seen = '';
     const fakeFetch = (async (input: RequestInfo | URL) => {

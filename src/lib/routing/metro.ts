@@ -48,12 +48,24 @@ interface MetroPayload {
   legs?: { line_name?: string }[];
 }
 
+function parseDurationMinutes(raw: unknown): number | null {
+  const text = String(raw ?? '').trim();
+  const colon = text.match(/^(\d+):(\d{1,2})(?::(\d{1,2}))?$/);
+  if (colon) {
+    const hours = Number(colon[1]);
+    const minutes = Number(colon[2]);
+    const seconds = Number(colon[3] ?? 0);
+    return hours * 60 + minutes + seconds / 60;
+  }
+  const match = text.match(/\d+(\.\d+)?/);
+  return match ? Number(match[0]) : null;
+}
+
 export function parseMetroJourney(payload: unknown): TransitJourney | null {
   const data = payload as MetroPayload;
   if (!data || data.service_available !== true) return null;
-  const match = String(data.total_time ?? '').match(/\d+(\.\d+)?/);
-  const minutes = match ? Number(match[0]) : NaN;
-  if (!Number.isFinite(minutes)) return null;
+  const minutes = parseDurationMinutes(data.total_time);
+  if (minutes == null || !Number.isFinite(minutes)) return null;
   const distanceKm = round2(Number(data.total_distance_km));
   if (!Number.isFinite(distanceKm)) return null;
   const fareAmount = data.fare?.applicable;

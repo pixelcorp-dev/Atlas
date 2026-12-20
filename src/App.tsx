@@ -370,6 +370,26 @@ export default function App() {
       </main>
 
       <footer className="site-footer">
+        <nav className="site-footer__links" aria-label="Data sources">
+          <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">
+            Open-Meteo
+          </a>
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
+            OpenStreetMap
+          </a>
+          <a href="https://routing.openstreetmap.de/" target="_blank" rel="noreferrer">
+            OSRM
+          </a>
+          <a href="https://reclaim.city/" target="_blank" rel="noreferrer">
+            Reclaim Transit API
+          </a>
+          <a href="https://dmrc-rest-api.vercel.app/" target="_blank" rel="noreferrer">
+            DMRC API
+          </a>
+          <a href="https://overpass-api.de/" target="_blank" rel="noreferrer">
+            Overpass API
+          </a>
+        </nav>
         <span>CC BY 4.0 · Emission factors: DEFRA 2026 UK proxies</span>
         <button type="button" className="link-btn" onClick={() => setShowPrivacy(true)}>
           Privacy policy
