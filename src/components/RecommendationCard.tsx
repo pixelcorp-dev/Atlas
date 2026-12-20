@@ -113,9 +113,9 @@ export default function RecommendationCard({
                       ? 'btn btn--solid'
                       : 'btn btn--secondary'
                   }
-                  disabled={!available}
+                  style={{ opacity: available ? 1 : 0.55 }}
                   title={blockedReason ?? (available ? '' : 'Not available for this trip')}
-                  onClick={() => available && setSelectedMode(mode)}
+                  onClick={() => setSelectedMode(mode)}
                 >
                   {meta.icon} {meta.label}
                 </button>
@@ -123,8 +123,13 @@ export default function RecommendationCard({
             })}
           </div>
           {(() => {
-            const selected =
-              recommendation.options.find((o) => o.mode === selectedMode) ?? recommendation.best;
+            const selected = recommendation.options.find((o) => o.mode === selectedMode);
+            if (!selected) {
+              const reason =
+                recommendation.blocked.find((b) => b.mode === selectedMode)?.reason ??
+                'Not available for this trip.';
+              return <p className="best-option__summary">{reason}</p>;
+            }
             const selActive = selected.mode === 'walk' || selected.mode === 'cycle';
             const selQuote = selected.fareQuote;
             const selExposure = selected.exposure;
