@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { savingsText } from '../lib/copy';
 import { exposureBadgeText } from '../lib/exposure';
 import { formatCurrency, formatDuration, formatKg, formatKm } from '../lib/format';
-import { MODE_BY_ID } from '../lib/modes';
+import { MODE_BY_ID, MODE_IDS } from '../lib/modes';
 import type { ModeOption, Recommendation } from '../lib/types';
 
 type RouteStatus = 'idle' | 'loading' | 'ready' | 'error';
@@ -95,20 +95,27 @@ export default function RecommendationCard({
           {quote.operator} · verified {quote.verifiedOn}
         </a>
       )}
-      {recommendation.options.length > 1 && (
+      {recommendation && (
         <div className="best-option__compare" style={{ marginTop: 12 }}>
           <p className="eyebrow">Compare options</p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
-            {recommendation.options.map((opt) => {
-              const meta = MODE_BY_ID[opt.mode];
+            {MODE_IDS.map((mode) => {
+              const meta = MODE_BY_ID[mode];
+              const opt = recommendation.options.find((o) => o.mode === mode);
+              const blockedReason = recommendation.blocked.find((b) => b.mode === mode)?.reason;
+              const available = !!opt;
               return (
                 <button
-                  key={opt.mode}
+                  key={mode}
                   type="button"
                   className={
-                    selectedMode === opt.mode ? 'btn btn--solid' : 'btn btn--secondary'
+                    selectedMode === mode && available
+                      ? 'btn btn--solid'
+                      : 'btn btn--secondary'
                   }
-                  onClick={() => setSelectedMode(opt.mode)}
+                  disabled={!available}
+                  title={blockedReason ?? (available ? '' : 'Not available for this trip')}
+                  onClick={() => available && setSelectedMode(mode)}
                 >
                   {meta.icon} {meta.label}
                 </button>
