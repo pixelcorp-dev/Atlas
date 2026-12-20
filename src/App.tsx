@@ -120,6 +120,8 @@ export default function App() {
     }
   });
   const [coinHistoryOpen, setCoinHistoryOpen] = useState(false);
+  const [chartRange, setChartRange] = useState<'week' | 'month'>('week');
+  const chartSvgRef = useRef<SVGSVGElement | null>(null);
   const awardedRef = useRef('');
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 760 : false,
@@ -358,6 +360,35 @@ export default function App() {
 
   const monthly = useMemo(() => summarizeMonth(trips, monthKey(new Date())), [trips]);
 
+  function downloadChart() {
+    const svg = chartSvgRef.current;
+    if (!svg) return;
+    const serializer = new XMLSerializer();
+    const svgStr = serializer.serializeToString(svg);
+    const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(svgBlob);
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = svg.clientWidth * 2;
+      canvas.height = svg.clientHeight * 2;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `green-coins-${chartRange}.png`;
+        a.click();
+      });
+    };
+    img.src = url;
+  }
+
   if (showPrivacy) {
     return <PrivacyPolicy onBack={() => setShowPrivacy(false)} />;
   }
@@ -594,6 +625,89 @@ export default function App() {
           >
             <h2 style={{ marginTop: 0 }}>Green coin history</h2>
             <p>Total: 🪙 {greenCoins} green coins</p>
+            <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
+              <button
+                type="button"
+                className={chartRange === 'week' ? 'btn btn--solid' : 'btn btn--secondary'}
+                onClick={() => setChartRange('week')}
+              >
+                Week
+              </button>
+              <button
+                type="button"
+                className={chartRange === 'month' ? 'btn btn--solid' : 'btn btn--secondary'}
+                onClick={() => setChartRange('month')}
+              >
+                Month
+              </button>
+              <button type="button" className="btn btn--secondary" onClick={downloadChart}>
+                Download chart
+              </button>
+            </div>
+            {(() => {
+              const buckets = new Map<string, number>();
+              for (const e of coinHistory) {
+                const d = new Date(e.date);
+                let key = '';
+                if (chartRange === 'month') {
+                  key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+                } else {
+                  const tmp = new Date(d);
+                  tmp.setHours(0, 0, 0, 0);
+                  tmp.setDate(tmp.getDate() + 3 - ((tmp.getDay() + 6) % 7));
+                  const year = tmp.getFullYear();
+                  const firstWeek = new Date(year, 0, 4);
+                  const week =
+                    1 +
+                    Math.round(
+                      ((tmp.getTime() - firstWeek.getTime()) / 86400000 -
+                        3 +
+                        ((firstWeek.getDay() + 6) % 7)) /
+                        7,
+                    );
+                  key = `${year}-W${String(week).padStart(2, '0')}`;
+                }
+                buckets.set(key, (buckets.get(key) || 0) + e.coins);
+              }
+              const data = Array.from(buckets.entries()).sort((a, b) =>
+                a[0].localeCompare(b[0]),
+              );
+              const max = Math.max(...data.map((d) => d[1]), 1);
+              const W = 420;
+              const H = 180;
+              const pad = 30;
+              const barW = data.length > 0 ? (W - 2 * pad) / data.length : 0;
+              return (
+                <svg
+                  ref={chartSvgRef}
+                  width={W}
+                  height={H}
+                  style={{ background: '#f9fafb', borderRadius: 8, marginBottom: 12 }}
+                >
+                  {data.map(([label, value], i) => {
+                    const h = (value / max) * (H - 2 * pad);
+                    const x = pad + i * barW + 4;
+                    const y = H - pad - h;
+                    return (
+                      <g key={label}>
+                        <rect x={x} y={y} width={barW - 8} height={h} fill="#16a34a" rx={4} />
+                        <text x={x + (barW - 8) / 2} y={H - 10} fontSize={9} textAnchor="middle" fill="#374151">
+                          {label}
+                        </text>
+                        <text x={x + (barW - 8) / 2} y={y - 4} fontSize={9} textAnchor="middle" fill="#111827">
+                          {value}
+                        </text>
+                      </g>
+                    );
+                  })}
+                  {data.length === 0 && (
+                    <text x={W / 2} y={H / 2} fontSize={12} textAnchor="middle" fill="#6b7280">
+                      No data yet
+                    </text>
+                  )}
+                </svg>
+              );
+            })()}
             {coinHistory.length === 0 ? (
               <p>No green coins collected yet.</p>
             ) : (
