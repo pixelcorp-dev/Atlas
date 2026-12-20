@@ -13,6 +13,7 @@ interface Props {
   hasDestination: boolean;
   emptyMessage?: string;
   onShowImpact?: () => void;
+  onArrived?: () => void;
 }
 
 export default function RecommendationCard({
@@ -21,6 +22,7 @@ export default function RecommendationCard({
   hasDestination,
   emptyMessage,
   onShowImpact,
+  onArrived,
 }: Props) {
   const [selectedMode, setSelectedMode] = useState<ModeOption['mode'] | null>(
     recommendation?.best.mode ?? null,
@@ -176,6 +178,11 @@ export default function RecommendationCard({
       {onShowImpact && (
         <button type="button" className="btn btn--secondary" onClick={onShowImpact}>
           See CO₂ impact
+        </button>
+      )}
+      {onArrived && (
+        <button type="button" className="btn btn--solid" onClick={onArrived}>
+          I have arrived
         </button>
       )}
     </div>

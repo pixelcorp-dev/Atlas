@@ -100,7 +100,6 @@ export default function App() {
   const [trips, setTrips] = useState<Record<string, TripLogEntry>>(() => readTrips());
   const [co2Open, setCo2Open] = useState(false);
   const [arrivalOpen, setArrivalOpen] = useState(false);
-  const [arrivalSeen, setArrivalSeen] = useState('');
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 760 : false,
   );
@@ -248,15 +247,6 @@ export default function App() {
   }, [recommendation]);
 
   useEffect(() => {
-    if (!recommendation || !destination) return;
-    const key = `${destination.label}:${destination.latitude},${destination.longitude}`;
-    if (arrivalSeen !== key) {
-      setArrivalOpen(true);
-      setArrivalSeen(key);
-    }
-  }, [recommendation, destination, arrivalSeen]);
-
-  useEffect(() => {
     if (!recommendation) return;
     setTrips((prev) => {
       const entry = entryFromRecommendation(toIsoDate(new Date()), recommendation);
@@ -386,6 +376,7 @@ export default function App() {
               hasDestination={destination != null}
               emptyMessage={emptyMessage}
               onShowImpact={() => setCo2Open(true)}
+              onArrived={() => setArrivalOpen(true)}
             />
           </section>
 

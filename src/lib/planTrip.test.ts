@@ -193,22 +193,22 @@ describe('planTrip', () => {
   it('blocks active options on high AQI and returns the best transit option', async () => {
     const deps = baseDeps();
     deps.fetchOsrmRoutes.mockImplementation(async (profile: 'car' | 'bike' | 'foot') => {
-      if (profile === 'car') return [route(3, 10)];
-      if (profile === 'bike') return [route(2.9, 12)];
-      if (profile === 'foot') return [route(2.9, 40)];
+      if (profile === 'car') return [route(4, 10)];
+      if (profile === 'bike') return [route(4, 12)];
+      if (profile === 'foot') return [route(4, 40)];
       return [];
     });
     deps.fetchBusJourney.mockResolvedValue({
       mode: 'bus',
       durationMin: 20,
-      distanceKm: 3,
+      distanceKm: 4,
       summary: 'Bus 433',
       fareQuote: null,
     });
     deps.fetchMetroJourney.mockResolvedValue({
       ...metroJourney,
       durationMin: 12,
-      distanceKm: 3,
+      distanceKm: 4,
       fareQuote: { ...metroJourney.fareQuote!, amount: 30 },
     });
     const rec = await planTrip(
@@ -223,7 +223,7 @@ describe('planTrip', () => {
       deps as never,
     );
     expect(rec?.best.mode).toBe('metro');
-    expect(rec?.blocked.map((b) => b.mode).sort()).toEqual(['cycle', 'walk']);
+    expect(rec?.blocked.map((b) => b.mode).sort()).toEqual(['cycle']);
   });
 
   it('passes the AQI grid to active route selection', async () => {

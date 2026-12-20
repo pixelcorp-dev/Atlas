@@ -61,7 +61,7 @@ export function recommend(
         blocked.push({ mode: option.mode, reason: 'Weather unavailable — active travel blocked' });
         continue;
       }
-      const reason = activeBlockReason(activeMode, input.weather, input.thresholds);
+      const reason = activeBlockReason(activeMode, input.weather, input.thresholds, option.distanceKm);
       if (reason) {
         blocked.push({ mode: option.mode, reason });
         continue;

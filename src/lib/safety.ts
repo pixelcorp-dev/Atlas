@@ -5,6 +5,7 @@ export function activeBlockReason(
   _mode: 'walk' | 'cycle',
   weather: DayWeather,
   thresholds: WeatherThresholds = DEFAULT_THRESHOLDS,
+  distanceKm?: number,
 ): string | null {
   if (weather.rainProb == null) {
     return 'Rain forecast unavailable — active travel blocked';
@@ -12,10 +13,11 @@ export function activeBlockReason(
   if (weather.rainProb >= thresholds.rainBlockProb) {
     return `Rain ${weather.rainProb}% — unsafe to walk or cycle`;
   }
-  if (weather.aqi == null) {
+  const shortTrip = typeof distanceKm === 'number' && distanceKm <= 3;
+  if (weather.aqi == null && !shortTrip) {
     return 'Air quality unavailable — active travel blocked';
   }
-  if (weather.aqi >= thresholds.aqiBlock) {
+  if (!shortTrip && weather.aqi != null && weather.aqi >= thresholds.aqiBlock) {
     return `AQI ${weather.aqi} — unhealthy to breathe hard`;
   }
   if (weather.tempMax == null) {
