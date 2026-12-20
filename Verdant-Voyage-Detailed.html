@@ -1,0 +1,117 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Verdant Voyage - Detailed Submission</title>
+<style>
+  @page { size: A4; margin: 18mm; }
+  body { font-family: "Helvetica", "Arial", sans-serif; color: #111827; line-height: 1.45; font-size: 11pt; }
+  h1 { font-size: 22pt; margin: 0 0 6pt; color: #166534; }
+  h2 { font-size: 14pt; margin: 14pt 0 4pt; color: #166534; border-bottom: 1px solid #d1d5db; padding-bottom: 2pt; }
+  h3 { font-size: 11.5pt; margin: 8pt 0 2pt; color: #065f46; }
+  p { margin: 0 0 6pt; }
+  ul { margin: 0 0 8pt 16pt; padding: 0; }
+  li { margin: 0 0 3pt; }
+  .meta { color: #6b7280; font-size: 9.5pt; margin-bottom: 10pt; }
+  .box { background: #f0fdf4; border: 1px solid #bbf7d0; padding: 8pt; border-radius: 6pt; margin: 6pt 0; }
+  code { font-family: monospace; font-size: 9.5pt; }
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0; font-size: 10pt; }
+  th, td { border: 1px solid #d1d5db; padding: 4pt 6pt; text-align: left; }
+  th { background: #dcfce7; }
+</style>
+</head>
+<body>
+<h1>Verdant Voyage</h1>
+<p class="meta">Detailed submission document. One-page commute planner that helps people pick safer, cheaper, and cleaner daily trips.</p>
+
+<h2>1. Problem understanding</h2>
+<p>City commuters often choose a travel mode by habit. They do not see the full cost, time, CO2, and air quality impact of that choice. Public transport data, cab fares, and air quality are spread across many apps. Most tools do not warn when walking or cycling is unsafe because of heat, rain, or bad air. Most tools do not reward people for cleaner choices. As a result, people drive more than needed, spend more, and add to pollution.</p>
+<p>The problem has four parts:</p>
+<ul>
+  <li>Fragmented data: routes, fares, weather, and air quality come from different sources.</li>
+  <li>No single comparison: users cannot see all modes, including blocked ones, with reasons.</li>
+  <li>No safety guidance: active travel is suggested even when air or weather is unsafe.</li>
+  <li>No motivation: cleaner choices give no feedback or reward.</li>
+</ul>
+
+<h2>2. Solution overview</h2>
+<p>Verdant Voyage is a web app with a map at the top. The user sets an origin and a destination. The app then compares walking, cycling, bus, metro, cab, and car. It shows time, cost, CO2, and air quality for each option. It blocks unsafe active travel when needed, but allows short trips of 3 km or less to walk or cycle in any air quality. It awards 50 green coins when the user arrives at the destination. A counter at the top shows the total coins. Clicking the counter opens a history popup with a weekly or monthly chart that can be downloaded as an image.</p>
+<div class="box">
+  <strong>Core idea:</strong> show every mode, explain why a mode is blocked, and reward the user for choosing a cleaner trip.
+</div>
+
+<h2>3. Key features</h2>
+<ul>
+  <li><strong>Map-first UI:</strong> the map is always visible. The user taps to set origin and destination.</li>
+  <li><strong>Origin permanence:</strong> the origin stays fixed once set. Panning or zooming does not move it.</li>
+  <li><strong>Auto zoom and Recentre:</strong> auto zoom is on by default. It turns off after pan or zoom. One Recentre button resets the pointer to 0° and re-zooms.</li>
+  <li><strong>Mobile tracking:</strong> the origin pointer can follow device compass or GPS movement. A button starts or stops tracking.</li>
+  <li><strong>AQI-aware routing:</strong> a 5x5 AQI grid is shown. Walking and cycling are blocked when AQI is poor, unless the trip is 3 km or less.</li>
+  <li><strong>Weather and safety blocks:</strong> active travel is blocked in heavy rain, extreme heat, or poor air.</li>
+  <li><strong>Full mode comparison:</strong> every mode is shown, including blocked ones, with the reason.</li>
+  <li><strong>Verified fares:</strong> fares come from verified tables or provider responses. Cab shows "No verified fare" when no table exists.</li>
+  <li><strong>Real routing:</strong> routes come from OSRM and transit providers. No fake routes.</li>
+  <li><strong>Arrival popup:</strong> on arrival, a popup shows green coins and a CO2 comparison graph.</li>
+  <li><strong>Automatic arrival:</strong> GPS detects arrival within 100 m. A manual "I have arrived" button also exists.</li>
+  <li><strong>Green coin counter:</strong> a green badge at the top shows the total. It is saved in the browser and persists across visits.</li>
+  <li><strong>History and chart:</strong> clicking the badge opens a history popup with a weekly or monthly bar chart. The chart can be downloaded as a PNG image.</li>
+</ul>
+
+<h2>4. Data sources and verification</h2>
+<p>The app uses real providers and verified tables. It does not fabricate weather, fares, routes, or AQI data.</p>
+<table>
+  <tr><th>Data</th><th>Source</th></tr>
+  <tr><td>Routing</td><td>OSRM (Open Source Routing Machine)</td></tr>
+  <tr><td>Transit</td><td>Public transit providers where available</td></tr>
+  <tr><td>Weather</td><td>Real weather provider responses</td></tr>
+  <tr><td>Air quality</td><td>Real AQI provider responses</td></tr>
+  <tr><td>Cab fare</td><td>Verified fare tables; otherwise "No verified fare"</td></tr>
+  <tr><td>Green coins</td><td>50 coins per arrival, stored in browser localStorage</td></tr>
+</table>
+
+<h2>5. Safety rules</h2>
+<ul>
+  <li>Walking and cycling are blocked when AQI is poor and the trip is longer than 3 km.</li>
+  <li>Walking and cycling are blocked in heavy rain or extreme heat.</li>
+  <li>Short trips of 3 km or less may walk or cycle in any AQI level.</li>
+  <li>Blocked modes stay visible with a clear reason.</li>
+</ul>
+
+<h2>6. Architecture and tech stack</h2>
+<ul>
+  <li><strong>Frontend:</strong> React, TypeScript, Vite.</li>
+  <li><strong>Map:</strong> map library with markers for origin and destination.</li>
+  <li><strong>State:</strong> React hooks and refs for origin permanence and tracking.</li>
+  <li><strong>Storage:</strong> localStorage for green coins and coin history.</li>
+  <li><strong>Charts:</strong> SVG bars rendered in the browser, exported to PNG via canvas.</li>
+  <li><strong>Deployment:</strong> Vercel from the main branch.</li>
+</ul>
+<p>The main files are <code>src/App.tsx</code>, <code>src/components/MapPicker.tsx</code>, <code>src/components/RecommendationCard.tsx</code>, <code>src/components/ArrivalDialog.tsx</code>, and <code>src/lib/safety.ts</code>.</p>
+
+<h2>7. User flow</h2>
+<ol>
+  <li>Open the app. The map shows the default origin (Connaught Place, Delhi).</li>
+  <li>Tap the map to set a destination.</li>
+  <li>Review the comparison of all modes.</li>
+  <li>Choose a mode and travel.</li>
+  <li>On arrival, the app shows the popup with 50 green coins and a CO2 graph.</li>
+  <li>The header counter updates. Click it to see history and charts.</li>
+</ol>
+
+<h2>8. Rewards and motivation</h2>
+<p>Each arrival grants 50 green coins. The total is shown in the header and persists across visits. The history popup lists each arrival with its destination, date, and CO2 saved. A weekly or monthly bar chart shows collected coins over time. The chart can be downloaded as a PNG image and shared.</p>
+
+<h2>9. Expected impact</h2>
+<p>Safer, cheaper, and cleaner daily trips. When people shift from car to metro, bus, walk, or cycle, they cut CO2 and pollution exposure. The monthly dashboard shows total savings and CO2 cut. The reward loop encourages repeat use of cleaner modes.</p>
+
+<h2>10. Future work</h2>
+<ul>
+  <li>Add more cities to verified fare tables.</li>
+  <li>Add user accounts and cloud sync for coin history.</li>
+  <li>Add social sharing of the chart image.</li>
+  <li>Add richer transit routing for more cities.</li>
+</ul>
+
+<p class="meta">End of document.</p>
+</body>
+</html>
