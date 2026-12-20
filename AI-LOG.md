@@ -32,6 +32,11 @@ This log records the changes made with AI assistance. It is built from the Git h
 12. "Compare options." → All modes shown with a selectable detail view.
 13. "Merge to main for Vercel." → Branch merged and pushed for deploy.
 14. "Make a pitch PDF." → One-page pitch generated.
+15. "Show all transport modes." → Compare section now lists every mode with reasons.
+16. "Add destination popup and green coins." → Arrival popup with coins and graph.
+17. "Auto-detect arrival." → GPS-based arrival detection with manual fallback.
+18. "Green coin counter and history." → Header badge, history popup, weekly/monthly chart, PNG download.
+19. "Award 50 tokens per arrival." → Each arrival grants 50 green coins.
 
 ## Change log (by commit)
 
@@ -63,6 +68,20 @@ This log records the changes made with AI assistance. It is built from the Git h
 - `bc2e6f9` Hide cursor beneath desktop blob
 - `42f249d` Add map-based destination picker
 - `c32f0ee` Persist map locations and fix click handler
+
+### 2026-12-20 — Post-deploy features
+- `d87b5a7` docs: add AI log for hackathon
+- `7a05043` Add Verdant Voyage pitch materials
+- `3ff42bb` feat: show all transport modes including blocked ones
+- `aa0be5a` feat: make all transport mode buttons selectable with reasons
+- `d78d281` feat: add destination reached popup with green coins and graph
+- `5f09b0d` fix: short trips can walk or cycle regardless of AQI; popup only on arrival
+- `75191f6` feat: auto-detect arrival via geolocation with manual fallback
+- `7f8be26` feat: add green coin counter in header
+- `2775824` style: make green coin badge green
+- `cd5f4bb` feat: show green coin history on badge click
+- `e10444e` feat: add weekly/monthly green coin chart with PNG download
+- `9c2f8e9` feat: award 50 green coins per arrival
 
 ### 2026-12-20 — Today-only commute planner
 - `a1c765d` Expand travel planner to seven days
