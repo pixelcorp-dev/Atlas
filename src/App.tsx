@@ -101,6 +101,15 @@ export default function App() {
   const [co2Open, setCo2Open] = useState(false);
   const [arrivalOpen, setArrivalOpen] = useState(false);
   const arrivalAutoRef = useRef(false);
+  const [greenCoins, setGreenCoins] = useState<number>(() => {
+    try {
+      const raw = localStorage.getItem('verdant:greenCoins');
+      return raw ? Number(raw) || 0 : 0;
+    } catch {
+      return 0;
+    }
+  });
+  const awardedRef = useRef('');
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 760 : false,
   );
@@ -247,6 +256,24 @@ export default function App() {
     if (!recommendation) setCo2Open(false);
   }, [recommendation]);
 
+  // Award green coins once per destination arrival.
+  useEffect(() => {
+    if (!arrivalOpen || !recommendation || !destination) return;
+    const key = `${destination.label}:${destination.latitude},${destination.longitude}`;
+    if (awardedRef.current === key) return;
+    awardedRef.current = key;
+    const coins = Math.max(1, Math.round(recommendation.savedCo2Kg * 10));
+    setGreenCoins((prev) => {
+      const next = prev + coins;
+      try {
+        localStorage.setItem('verdant:greenCoins', String(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, [arrivalOpen, recommendation, destination]);
+
   // Detect arrival automatically using GPS.
   useEffect(() => {
     arrivalAutoRef.current = false;
@@ -333,6 +360,7 @@ export default function App() {
       <header className="masthead">
         <div className="masthead__meta">
           <span className="masthead__badge">SS2 · Greener Commute Planner</span>
+          <span className="masthead__badge">🪙 {greenCoins} green coins</span>
         </div>
         <div className="masthead__title-row">
           <img
