@@ -275,7 +275,7 @@ export default function App() {
     const key = `${destination.label}:${destination.latitude},${destination.longitude}`;
     if (awardedRef.current === key) return;
     awardedRef.current = key;
-    const coins = Math.max(1, Math.round(recommendation.savedCo2Kg * 10));
+    const coins = 50;
     setGreenCoins((prev) => {
       const next = prev + coins;
       try {

@@ -10,7 +10,7 @@ interface Props {
 export default function ArrivalDialog({ recommendation, open, onClose }: Props) {
   if (!open) return null;
   const { best, baseline, savedCo2Kg } = recommendation;
-  const coins = Math.max(1, Math.round(savedCo2Kg * 10));
+  const coins = 50;
   const bestCo2 = best.co2KgRoundTrip;
   const baselineCo2 = baseline.co2Kg;
   const max = Math.max(baselineCo2, bestCo2, 0.01);
