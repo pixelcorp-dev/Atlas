@@ -53,11 +53,11 @@ export async function fetchBusJourney(
   timeoutMs: number = DEFAULT_TIMEOUT_MS,
 ): Promise<TransitJourney | null> {
   try {
-    const url = new URL('https://api.reclaim.city/transit/v1/plan');
-    url.searchParams.set('system', system);
-    url.searchParams.set('from', `${origin.latitude},${origin.longitude}`);
-    url.searchParams.set('to', `${destination.latitude},${destination.longitude}`);
-    url.searchParams.set('time', istClock(now));
+    const url =
+      `https://api.reclaim.city/transit/v1/plan?system=${system}` +
+      `&from=${origin.latitude},${origin.longitude}` +
+      `&to=${destination.latitude},${destination.longitude}` +
+      `&time=${istClock(now)}`;
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
