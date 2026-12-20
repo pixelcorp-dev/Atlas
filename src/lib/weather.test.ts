@@ -51,7 +51,6 @@ describe('today weather', () => {
       {
         hourly: {
           time: ['2026-12-20T09:00'],
-          us_aqi: [91],
           pm2_5: [40],
           pm10: [55],
           nitrogen_dioxide: [10],
@@ -137,6 +136,22 @@ describe('weather helpers', () => {
     expect(cpcbAqiFromPollutants({ pm2_5: 32, pm10: 60 })).toBe(60);
     expect(cpcbAqiFromPollutants({ pm2_5: 80 })).toBe(166);
     expect(cpcbAqiFromPollutants({})).toBeNull();
+  });
+
+  it('interpolates decimal CPCB values across band gaps', () => {
+    expect(cpcbAqiFromPollutants({ pm2_5: 30.5 })).toBe(51);
+    expect(cpcbAqiFromPollutants({ pm2_5: 60.5 })).toBe(101);
+    expect(cpcbAqiFromPollutants({ co: 1.05 })).toBe(51);
+    expect(cpcbAqiFromPollutants({ pm2_5: -1 })).toBeNull();
+  });
+
+  it('does not label US AQI with CPCB bands', () => {
+    const day = parseTodayWeather(
+      forecast,
+      { current: { time: '2026-12-20T09:00', us_aqi: 150 } as never },
+      '2026-12-20',
+    );
+    expect(day.aqi).toBeNull();
   });
 
   it('geocodes a city and handles missing or failed results', async () => {

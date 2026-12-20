@@ -1,19 +1,35 @@
 import { useEffect, useRef, useState } from 'react';
+import type { AqiCell } from '../lib/aqiGrid';
+import { AQI_MAP_LEGEND, aqiMapColor } from '../lib/weather';
 import type { Destination, LatLng, RouteResult } from '../lib/types';
 
 interface Props {
   origin: LatLng;
+  destination: Destination | null;
   onOriginChange?: (origin: LatLng) => void;
   onDestination: (dest: Destination | null) => void;
   routeGeometry?: RouteResult['geometry'] | null;
+  aqiCells: readonly AqiCell[];
+  aqiStatus: 'idle' | 'loading' | 'ready' | 'error';
+  routeNotice?: string | null;
 }
 
-export default function MapPicker({ origin, onOriginChange, onDestination, routeGeometry }: Props) {
+export default function MapPicker({
+  origin,
+  destination,
+  onOriginChange,
+  onDestination,
+  routeGeometry,
+  aqiCells,
+  aqiStatus,
+  routeNotice,
+}: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<any>(null);
   const originMarkerRef = useRef<any>(null);
   const destMarkerRef = useRef<any>(null);
-  const polylineRef = useRef<any>(null);
+  const routeLayerRef = useRef<any>(null);
+  const aqiLayerRef = useRef<any>(null);
   const flagIconRef = useRef<any>(null);
   const onDestinationRef = useRef(onDestination);
   onDestinationRef.current = onDestination;
@@ -35,6 +51,10 @@ export default function MapPicker({ origin, onOriginChange, onDestination, route
     if (mapRef.current) return;
 
     const map = L.map(containerRef.current).setView([origin.latitude, origin.longitude], 12);
+    map.createPane('aqiPane');
+    const aqiPane = map.getPane('aqiPane');
+    if (aqiPane) aqiPane.style.zIndex = '350';
+
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 19,
@@ -56,6 +76,9 @@ export default function MapPicker({ origin, onOriginChange, onDestination, route
     originMarker.bindPopup('Origin');
     originMarkerRef.current = originMarker;
 
+    aqiLayerRef.current = L.layerGroup().addTo(map);
+    routeLayerRef.current = L.layerGroup().addTo(map);
+
     map.on('click', (e: any) => {
       placeDestinationRef.current(e.latlng.lat, e.latlng.lng, 'Dropped pin');
     });
@@ -67,31 +90,82 @@ export default function MapPicker({ origin, onOriginChange, onDestination, route
       mapRef.current = null;
       originMarkerRef.current = null;
       destMarkerRef.current = null;
-      polylineRef.current = null;
+      routeLayerRef.current = null;
+      aqiLayerRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Draw the AQI grid cells behind the route and markers.
+  useEffect(() => {
+    const L = (window as any).L;
+    const layer = aqiLayerRef.current;
+    if (!L || !layer) return;
+    layer.clearLayers();
+    for (const cell of aqiCells) {
+      if (cell.aqi == null) continue;
+      const color = aqiMapColor(cell.aqi);
+      if (!color) continue;
+      L.rectangle(
+        [
+          [cell.south, cell.west],
+          [cell.north, cell.east],
+        ],
+        {
+          pane: 'aqiPane',
+          stroke: false,
+          fillColor: color,
+          fillOpacity: 0.38,
+          interactive: false,
+        },
+      ).addTo(layer);
+    }
+  }, [aqiCells]);
 
   // Draw the best route's polyline when it has geometry.
   useEffect(() => {
     const L = (window as any).L;
     const map = mapRef.current;
-    if (!L || !map) return;
-    if (polylineRef.current) {
-      map.removeLayer(polylineRef.current);
-      polylineRef.current = null;
-    }
+    const layer = routeLayerRef.current;
+    if (!L || !map || !layer) return;
+    layer.clearLayers();
     if (routeGeometry && routeGeometry.coordinates.length >= 2) {
       const latlngs = routeGeometry.coordinates.map(([lon, lat]) => [lat, lon]);
-      const polyline = L.polyline(latlngs, {
-        color: '#1c6df5',
+      L.polyline(latlngs, {
+        color: '#ffffff',
+        weight: 8,
+        opacity: 0.95,
+      }).addTo(layer);
+      L.polyline(latlngs, {
+        color: '#111827',
         weight: 5,
-        opacity: 0.85,
-      }).addTo(map);
-      polylineRef.current = polyline;
-      map.fitBounds(polyline.getBounds(), { padding: [24, 24] });
+        opacity: 1,
+      }).addTo(layer);
+      map.fitBounds(L.latLngBounds(latlngs), { padding: [24, 24] });
     }
   }, [routeGeometry, origin.latitude, origin.longitude]);
+
+  // Restore the saved destination flag whenever the map opens with a destination.
+  useEffect(() => {
+    const L = (window as any).L;
+    const map = mapRef.current;
+    if (!L || !map) return;
+    if (!destination) {
+      if (destMarkerRef.current) {
+        map.removeLayer(destMarkerRef.current);
+        destMarkerRef.current = null;
+      }
+      return;
+    }
+    if (destMarkerRef.current) {
+      destMarkerRef.current.setLatLng([destination.latitude, destination.longitude]);
+    } else {
+      destMarkerRef.current = L.marker([destination.latitude, destination.longitude], {
+        icon: flagIconRef.current,
+      }).addTo(map);
+    }
+    destMarkerRef.current.bindPopup(destination.label);
+  }, [destination]);
 
   // Update origin marker when origin changes (without recreating map).
   useEffect(() => {
@@ -225,6 +299,8 @@ export default function MapPicker({ origin, onOriginChange, onDestination, route
     onDestinationRef.current(null);
   }
 
+  const hasAqi = aqiCells.some((cell) => cell.aqi != null);
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       <div
@@ -328,6 +404,41 @@ export default function MapPicker({ origin, onOriginChange, onDestination, route
           border: '2px solid var(--ink)',
         }}
       />
+      <div className="aqi-legend" aria-label="Air quality map colors">
+        <div className="aqi-legend__head">
+          <span className="aqi-legend__title">Air quality map</span>
+          <span className="aqi-legend__ends">Low AQI → High AQI</span>
+        </div>
+        <div className="aqi-legend__scale" aria-hidden="true" />
+        <ul className="aqi-legend__swatches">
+          {AQI_MAP_LEGEND.map((band) => (
+            <li key={band.label}>
+              <span
+                className="aqi-legend__swatch"
+                style={{ background: band.color }}
+                aria-hidden="true"
+              />
+              {band.label} {band.max === Infinity ? '>400' : `≤${band.max}`}
+            </li>
+          ))}
+        </ul>
+        {aqiStatus === 'loading' || aqiStatus === 'idle' ? (
+          <p className="hint" role="status" aria-live="polite">
+            Loading air quality map…
+          </p>
+        ) : aqiStatus === 'error' || !hasAqi ? (
+          <p className="hint" role="status" aria-live="polite">
+            Air quality map unavailable.
+          </p>
+        ) : (
+          <p className="hint">Colors use Open-Meteo grid AQI, not street sensors.</p>
+        )}
+      </div>
+      {routeNotice && (
+        <p className="hint map-route-notice" role="status">
+          {routeNotice}
+        </p>
+      )}
     </div>
   );
 }

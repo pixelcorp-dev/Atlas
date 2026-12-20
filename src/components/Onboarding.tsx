@@ -50,8 +50,11 @@ export function Onboarding({ onComplete, onShowPrivacy }: OnboardingProps) {
               Back
             </button>
             <h1 id="onboarding-title">Set up your commute</h1>
-            <p>Pick the vehicle you use most. It only breaks ties between equally green options.</p>
-            <label htmlFor="primary-mode">Primary vehicle</label>
+            <p>
+              Pick the vehicle you prefer to travel with. This is only a preference: it breaks ties
+              only when options have the same CO₂, fare, and time.
+            </p>
+            <label htmlFor="primary-mode">Preferred vehicle</label>
             <select
               id="primary-mode"
               value={primaryMode}

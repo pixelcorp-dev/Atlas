@@ -119,7 +119,7 @@ export default function ControlsBar({
 
       <div className="controls__meta">
         <p className="hint">
-          Routes use your origin and destination. Fares are shown only where a verified table exists.
+          Routes use your origin and destination. Fares are shown only where a verified table or provider fare exists.
         </p>
       </div>
 

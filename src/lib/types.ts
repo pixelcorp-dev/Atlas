@@ -82,7 +82,7 @@ export interface ExposureResult {
   fastestDoseUg: number | null;
   reductionPct: number;
   extraMin: number;
-  confidence: 'road-type-model' | 'fastest-only';
+  confidence: 'area-aqi-model' | 'road-type-model' | 'fastest-only';
 }
 
 export interface ModeOption {

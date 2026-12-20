@@ -1,7 +1,8 @@
+import type { AqiCell } from './aqiGrid';
 import { round1 } from './format';
 import { oneWayFare, roundTripFare } from './fares';
 import { co2RoundTrip } from './modes';
-import { computeCleanRoute } from './exposure';
+import { computeCleanRoute, selectCleanCabRoute } from './exposure';
 import { CYCLE_MAX_KM, WALK_MAX_KM, isModeEligible, recommend } from './recommend';
 import { fetchMetroJourney } from './routing/metro';
 import { fetchOsrmRoutes } from './routing/osrm';
@@ -35,6 +36,7 @@ export interface PlanTripArgs {
   now?: Date;
   thresholds?: WeatherThresholds;
   primaryMode: PrimaryMode;
+  aqiGrid?: AqiCell[] | null;
 }
 
 export interface PlanTripDeps {
@@ -63,6 +65,7 @@ export async function planTrip(
   }
 
   const now = args.now ?? new Date();
+  const aqiGrid = args.aqiGrid ?? null;
   const fetchImpl = deps.fetchImpl ?? fetch;
   const osrm = deps.fetchOsrmRoutes ?? fetchOsrmRoutes;
   const bus = deps.fetchBusJourney ?? fetchBusJourney;
@@ -88,7 +91,8 @@ export async function planTrip(
   ]);
 
   const options: ModeOption[] = [];
-  const carRoute = carRoutes[0] ?? null;
+  const cabChoice = carRoutes.length > 0 ? selectCleanCabRoute(carRoutes, aqiGrid) : null;
+  const carRoute = cabChoice?.route ?? null;
 
   if (carRoute) {
     const fareQuote = roundTripFare(fareCity, 'cab', carRoute.distanceKm, now);
@@ -101,7 +105,7 @@ export async function planTrip(
         co2KgRoundTrip: co2RoundTrip('cab', carRoute.distanceKm),
         exposure: null,
         route: carRoute,
-        summary: 'Taxi meter',
+        summary: cabChoice?.aqiRoute ? 'Taxi meter · lower-AQI route' : 'Taxi meter',
       });
     }
   }
@@ -113,7 +117,12 @@ export async function planTrip(
   const activeResults = await Promise.all(
     activeInputs.map(async ({ mode, routes }) => {
       try {
-        const exposure = await clean(mode, routes, weather?.pm25 ?? null, fetchImpl);
+        const exposure = await clean(
+          mode,
+          routes,
+          { pm25: weather?.pm25 ?? null, aqiGrid },
+          fetchImpl,
+        );
         return { mode, exposure };
       } catch {
         return null;
@@ -136,7 +145,12 @@ export async function planTrip(
       co2KgRoundTrip: 0,
       exposure,
       route,
-      summary: exposure.confidence === 'road-type-model' ? 'Low-pollution route' : 'Fastest route',
+      summary:
+        exposure.reductionPct === 0
+          ? 'Fastest route'
+          : exposure.confidence === 'area-aqi-model'
+            ? 'Low-AQI route'
+            : 'Low-pollution route',
     });
   }
 

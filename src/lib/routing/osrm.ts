@@ -89,7 +89,7 @@ export async function fetchOsrmRoutes(
   const url = new URL(
     `https://routing.openstreetmap.de/${HOSTS[profile]}/route/v1/driving/${origin.longitude},${origin.latitude};${destination.longitude},${destination.latitude}`,
   );
-  url.searchParams.set('alternatives', profile === 'car' ? '0' : '2');
+  url.searchParams.set('alternatives', '2');
   url.searchParams.set('steps', 'true');
   url.searchParams.set('overview', 'full');
   url.searchParams.set('geometries', 'geojson');

@@ -76,8 +76,10 @@ export function recommend(
   const best = pickBestOption(usable, input.primaryMode);
   if (!best) return null;
 
-  const baselineCo2 = co2RoundTrip('cab', best.distanceKm);
   const cabOption = usable.find((option) => option.mode === 'cab');
+  const baselineCo2 = cabOption
+    ? cabOption.co2KgRoundTrip
+    : co2RoundTrip('cab', best.distanceKm);
   const baselineFare = cabOption?.fareQuote?.amount ?? null;
   const savedCo2Kg = round3(Math.max(0, baselineCo2 - best.co2KgRoundTrip));
   const savedFare =

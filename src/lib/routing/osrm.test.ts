@@ -86,7 +86,7 @@ describe('OSRM', () => {
     expect(seen).toContain('geometries=geojson');
   });
 
-  it('requests car routes without alternatives', async () => {
+  it('requests alternatives for cars too', async () => {
     let seen = '';
     const fakeFetch = (async (input: RequestInfo | URL) => {
       seen = String(input);
@@ -99,7 +99,7 @@ describe('OSRM', () => {
       fakeFetch,
     );
     expect(seen).toContain('/routed-car/route/v1/driving/');
-    expect(seen).toContain('alternatives=0');
+    expect(seen).toContain('alternatives=2');
   });
 
   it('rejects when OSRM returns a non-OK HTTP status', async () => {

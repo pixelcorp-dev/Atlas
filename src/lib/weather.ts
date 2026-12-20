@@ -26,14 +26,33 @@ export function weatherInfo(code: number, rainProb: number): { icon: string; lab
 
 export type AqiTone = 'good' | 'moderate' | 'sensitive' | 'unhealthy' | 'very-unhealthy';
 
+const AQI_BANDS = [
+  { max: 50, label: 'Good', tone: 'good', mapColor: '#bae6fd' },
+  { max: 100, label: 'Satisfactory', tone: 'moderate', mapColor: '#7dd3fc' },
+  { max: 200, label: 'Moderate', tone: 'sensitive', mapColor: '#fde047' },
+  { max: 300, label: 'Poor', tone: 'unhealthy', mapColor: '#fb923c' },
+  { max: 400, label: 'Very poor', tone: 'very-unhealthy', mapColor: '#ef4444' },
+  { max: Infinity, label: 'Severe', tone: 'very-unhealthy', mapColor: '#991b1b' },
+] as const satisfies readonly {
+  max: number;
+  label: string;
+  tone: AqiTone;
+  mapColor: string;
+}[];
+
+export const AQI_MAP_LEGEND: readonly { max: number; label: string; color: string }[] =
+  AQI_BANDS.map(({ max, label, mapColor }) => ({ max, label, color: mapColor }));
+
 export function aqiBand(aqi: number | null): { label: string; tone: AqiTone } {
   if (aqi == null) return { label: 'Unavailable', tone: 'moderate' };
-  if (aqi <= 50) return { label: 'Good', tone: 'good' };
-  if (aqi <= 100) return { label: 'Satisfactory', tone: 'moderate' };
-  if (aqi <= 200) return { label: 'Moderate', tone: 'sensitive' };
-  if (aqi <= 300) return { label: 'Poor', tone: 'unhealthy' };
-  if (aqi <= 400) return { label: 'Very poor', tone: 'very-unhealthy' };
-  return { label: 'Severe', tone: 'very-unhealthy' };
+  const band = AQI_BANDS.find((item) => aqi <= item.max) ?? AQI_BANDS[AQI_BANDS.length - 1];
+  return { label: band.label, tone: band.tone };
+}
+
+export function aqiMapColor(aqi: number | null): string | null {
+  if (aqi == null || !Number.isFinite(aqi)) return null;
+  const band = AQI_BANDS.find((item) => aqi <= item.max) ?? AQI_BANDS[AQI_BANDS.length - 1];
+  return band.mapColor;
 }
 
 export interface ForecastPayload {
@@ -49,7 +68,6 @@ export interface ForecastPayload {
 export interface AirPayload {
   current?: {
     time?: string;
-    us_aqi?: number | null;
     pm2_5?: number | null;
     pm10?: number | null;
     nitrogen_dioxide?: number | null;
@@ -59,7 +77,6 @@ export interface AirPayload {
   };
   hourly?: {
     time?: string[];
-    us_aqi?: (number | null)[];
     pm2_5?: (number | null)[];
     pm10?: (number | null)[];
     nitrogen_dioxide?: (number | null)[];
@@ -123,14 +140,14 @@ const CPCB_BREAKPOINTS: Record<string, [number, number, number, number][]> = {
 function cpcbSubIndex(pollutant: string, conc: number): number | null {
   const bps = CPCB_BREAKPOINTS[pollutant];
   if (!bps) return null;
+  if (!Number.isFinite(conc) || conc < 0) return null;
   for (const [clo, chi, alo, ahi] of bps) {
-    if (conc >= clo && conc <= chi) {
-      return Math.round(((ahi - alo) / (chi - clo)) * (conc - clo) + alo);
+    if (conc <= chi) {
+      const value = Math.max(conc, clo);
+      return Math.round(((ahi - alo) / (chi - clo)) * (value - clo) + alo);
     }
   }
-  const last = bps[bps.length - 1];
-  if (conc > last[1]) return 500;
-  return null;
+  return 500;
 }
 
 export function cpcbAqiFromPollutants(p: {
@@ -194,7 +211,6 @@ export function parseTodayWeather(
       co: current.carbon_monoxide != null ? current.carbon_monoxide / 1000 : null,
       o3: current.ozone,
     });
-    if (aqi == null && current.us_aqi != null) aqi = Math.round(current.us_aqi);
   }
 
   const hourly = air.hourly;
@@ -229,10 +245,6 @@ export function parseTodayWeather(
         });
         if (cpcb != null) {
           aqi = cpcb;
-          break;
-        }
-        if (hourly.us_aqi?.[i] != null) {
-          aqi = Math.round(hourly.us_aqi[i] as number);
           break;
         }
       }
@@ -289,11 +301,11 @@ export async function fetchTodayWeather(
   airUrl.searchParams.set('longitude', String(longitude));
   airUrl.searchParams.set(
     'current',
-    'us_aqi,pm2_5,pm10,nitrogen_dioxide,sulphur_dioxide,carbon_monoxide,ozone',
+    'pm2_5,pm10,nitrogen_dioxide,sulphur_dioxide,carbon_monoxide,ozone',
   );
   airUrl.searchParams.set(
     'hourly',
-    'us_aqi,pm2_5,pm10,nitrogen_dioxide,sulphur_dioxide,carbon_monoxide,ozone',
+    'pm2_5,pm10,nitrogen_dioxide,sulphur_dioxide,carbon_monoxide,ozone',
   );
   airUrl.searchParams.set('forecast_days', '1');
   airUrl.searchParams.set('timezone', 'auto');

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { AqiCell } from './aqiGrid';
 import { planTrip } from './planTrip';
 import type { DayWeather, LatLng, RouteResult, TransitJourney } from './types';
 
@@ -29,6 +30,27 @@ const route = (distanceKm: number, durationMin: number): RouteResult => ({
     ],
   },
   steps: [],
+});
+
+const routeWithGeometry = (
+  durationMin: number,
+  coordinates: [number, number][],
+): RouteResult => ({
+  distanceKm: 2,
+  durationMin,
+  geometry: { type: 'LineString', coordinates },
+  steps: [],
+});
+
+const aqiCell = (latitude: number, longitude: number, pm25: number): AqiCell => ({
+  latitude,
+  longitude,
+  south: latitude - 0.01,
+  west: longitude - 0.01,
+  north: latitude + 0.01,
+  east: longitude + 0.01,
+  aqi: 100,
+  pm25,
 });
 
 const fastestOnly = (routes: RouteResult[]) => ({
@@ -202,5 +224,60 @@ describe('planTrip', () => {
     );
     expect(rec?.best.mode).toBe('metro');
     expect(rec?.blocked.map((b) => b.mode).sort()).toEqual(['cycle', 'walk']);
+  });
+
+  it('passes the AQI grid to active route selection', async () => {
+    const deps = baseDeps();
+    const grid = [aqiCell(28.63, 77.21, 150), aqiCell(28.66, 77.21, 50)];
+    await planTrip(
+      {
+        origin: nearOrigin,
+        destination: nearDestination,
+        fareCity: null,
+        weather,
+        primaryMode: 'walk',
+        aqiGrid: grid,
+      },
+      deps as never,
+    );
+    expect(deps.computeCleanRoute).toHaveBeenCalledWith(
+      'walk',
+      expect.anything(),
+      expect.objectContaining({ aqiGrid: grid }),
+      expect.anything(),
+    );
+  });
+
+  it('uses the selected lower-AQI cab route for fare and CO2', async () => {
+    const deps = baseDeps();
+    const cabDestination = { latitude: 28.63, longitude: 77.22 };
+    const fast = routeWithGeometry(45, [
+      [77.21, 28.63],
+      [77.2101, 28.63],
+    ]);
+    const alt = routeWithGeometry(48, [
+      [77.21, 28.63],
+      [77.22, 28.63],
+    ]);
+    alt.distanceKm = 14.4;
+    deps.fetchOsrmRoutes.mockImplementation(async (profile: 'car' | 'bike' | 'foot') =>
+      profile === 'car' ? [fast, alt] : [],
+    );
+    deps.fetchBusJourney.mockResolvedValue(null as never);
+    deps.fetchMetroJourney.mockResolvedValue(null as never);
+    const rec = await planTrip(
+      {
+        origin,
+        destination: cabDestination,
+        fareCity: 'delhi',
+        weather,
+        now: new Date(2026, 11, 21, 9, 0),
+        primaryMode: 'cab',
+        aqiGrid: [aqiCell(28.63, 77.21, 150), aqiCell(28.63, 77.22, 50)],
+      },
+      deps as never,
+    );
+    expect(rec?.best.mode).toBe('cab');
+    expect(rec?.best.distanceKm).toBe(14.4);
   });
 });

@@ -8,6 +8,7 @@ import { Onboarding } from './components/Onboarding';
 import { PrivacyPolicy } from './components/PrivacyPolicy';
 import RecommendationCard from './components/RecommendationCard';
 import TodayCard from './components/TodayCard';
+import { fetchAqiGrid, type AqiCell } from './lib/aqiGrid';
 import { CORRIDORS, customCorridor } from './lib/corridors';
 import {
   entryFromRecommendation,
@@ -16,6 +17,7 @@ import {
   upsertTrip,
   type TripLogEntry,
 } from './lib/monthly';
+import { MODE_BY_ID } from './lib/modes';
 import { planTrip } from './lib/planTrip';
 import {
   STORAGE_KEYS,
@@ -88,6 +90,9 @@ export default function App() {
   );
   const [weather, setWeather] = useState<DayWeather | null>(null);
   const [weatherStatus, setWeatherStatus] = useState<WeatherStatus>('loading');
+  const [aqiCells, setAqiCells] = useState<AqiCell[] | null>(null);
+  const [aqiStatus, setAqiStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
+  const [aqiGridKey, setAqiGridKey] = useState('');
   const [recommendation, setRecommendation] = useState<Recommendation | null>(null);
   const [routeStatus, setRouteStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>(
     'idle',
@@ -105,6 +110,8 @@ export default function App() {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
+  const currentGridKey = `${location.latitude},${location.longitude},${destination?.latitude ?? ''},${destination?.longitude ?? ''}`;
+
   useEffect(() => {
     if (!profile) return;
     let cancelled = false;
@@ -121,16 +128,56 @@ export default function App() {
 
   useEffect(() => {
     if (!profile) return;
+    let cancelled = false;
+    setAqiGridKey(currentGridKey);
+    setAqiStatus('loading');
+    setAqiCells(null);
+    fetchAqiGrid(
+      { latitude: location.latitude, longitude: location.longitude },
+      destination
+        ? { latitude: destination.latitude, longitude: destination.longitude }
+        : null,
+    ).then((cells) => {
+      if (cancelled) return;
+      if (cells && cells.some((cell) => cell.aqi != null)) {
+        setAqiCells(cells);
+        setAqiStatus('ready');
+      } else {
+        setAqiCells(null);
+        setAqiStatus('error');
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    profile,
+    location.latitude,
+    location.longitude,
+    destination?.latitude,
+    destination?.longitude,
+    currentGridKey,
+  ]);
+
+  useEffect(() => {
+    if (!profile) return;
     if (!destination) {
       setRecommendation(null);
       setRouteStatus('idle');
       return;
     }
-    if (weatherStatus === 'loading') {
+    if (
+      weatherStatus === 'loading' ||
+      aqiStatus === 'idle' ||
+      aqiStatus === 'loading' ||
+      aqiGridKey !== currentGridKey
+    ) {
+      setRecommendation(null);
       setRouteStatus('loading');
       return;
     }
     let cancelled = false;
+    setRecommendation(null);
     setRouteStatus('loading');
     planTrip({
       origin: { latitude: location.latitude, longitude: location.longitude },
@@ -138,6 +185,7 @@ export default function App() {
       fareCity: location.fareCity,
       weather,
       primaryMode: profile.primaryMode,
+      aqiGrid: aqiCells,
     })
       .then((next) => {
         if (cancelled) return;
@@ -161,6 +209,10 @@ export default function App() {
     destination?.longitude,
     weatherStatus,
     weather,
+    aqiStatus,
+    aqiCells,
+    aqiGridKey,
+    currentGridKey,
   ]);
 
   useEffect(() => {
@@ -279,6 +331,7 @@ export default function App() {
             </p>
             <MapPicker
               origin={{ latitude: location.latitude, longitude: location.longitude }}
+              destination={destination}
               onOriginChange={(next) => {
                 setLocation({
                   id: 'my-location',
@@ -292,6 +345,13 @@ export default function App() {
               }}
               onDestination={(next) => setDestination(next)}
               routeGeometry={recommendation?.best.route?.geometry ?? null}
+              aqiCells={aqiCells ?? []}
+              aqiStatus={aqiStatus}
+              routeNotice={
+                recommendation && recommendation.best.route == null
+                  ? `${MODE_BY_ID[recommendation.best.mode].label} does not provide route geometry; only the destination and AQI areas are shown.`
+                  : null
+              }
             />
           </>
         )}
@@ -339,6 +399,12 @@ export default function App() {
                   Open-Meteo
                 </a>{' '}
                 — today&apos;s weather and air quality.
+              </li>
+              <li>
+                <a href="https://photon.komoot.io/" target="_blank" rel="noreferrer">
+                  Photon
+                </a>{' '}
+                — destination search.
               </li>
               <li>
                 <a href="https://routing.openstreetmap.de/" target="_blank" rel="noreferrer">

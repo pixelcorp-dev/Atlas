@@ -23,9 +23,10 @@ const option = (
   durationMin: number,
   fare: number,
   co2: number,
+  distanceKm = 14,
 ): ModeOption => ({
   mode,
-  distanceKm: 14,
+  distanceKm,
   durationMin,
   fareQuote: quote(fare),
   co2KgRoundTrip: co2,
@@ -70,7 +71,7 @@ describe('recommend', () => {
     expect(pickBestOption([a, b], 'bus')?.mode).toBe('walk');
   });
 
-  it('computes savings against a solo cab at the best option distance', () => {
+  it('computes savings against the usable cab option', () => {
     const rec = recommend(
       [option('cab', 60, 600, 4.523), option('metro', 75, 80, 0.434)],
       { weather: clear, primaryMode: 'metro' },
@@ -78,5 +79,24 @@ describe('recommend', () => {
     expect(rec?.savedCo2Kg).toBe(4.089);
     expect(rec?.savedFare).toBe(520);
     expect(rec?.baseline).toEqual({ co2Kg: 4.523, fare: 600 });
+  });
+
+  it('uses the real cab option CO2 when cab and best distances differ', () => {
+    const rec = recommend(
+      [option('cab', 60, 700, 6.46, 20), option('metro', 75, 80, 0.434, 14)],
+      { weather: clear, primaryMode: 'metro' },
+    );
+    expect(rec?.baseline.co2Kg).toBe(6.46);
+    expect(rec?.savedCo2Kg).toBe(6.026);
+    expect(rec?.savedFare).toBe(620);
+  });
+
+  it('falls back to best-option distance when no cab option exists', () => {
+    const rec = recommend(
+      [option('bus', 30, 30, 1.2, 10)],
+      { weather: clear, primaryMode: 'bus' },
+    );
+    expect(rec?.baseline).toEqual({ co2Kg: 3.23, fare: null });
+    expect(rec?.savedCo2Kg).toBe(2.03);
   });
 });

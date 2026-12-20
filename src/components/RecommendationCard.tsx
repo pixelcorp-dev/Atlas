@@ -1,3 +1,5 @@
+import { savingsText } from '../lib/copy';
+import { exposureBadgeText } from '../lib/exposure';
 import { formatCurrency, formatDuration, formatKg, formatKm } from '../lib/format';
 import { MODE_BY_ID } from '../lib/modes';
 import type { Recommendation } from '../lib/types';
@@ -46,12 +48,7 @@ export default function RecommendationCard({
   const isActive = best.mode === 'walk' || best.mode === 'cycle';
   const quote = best.fareQuote;
   const exposure = best.exposure;
-  const exposureBadge =
-    exposure == null
-      ? null
-      : exposure.confidence === 'road-type-model' && exposure.reductionPct > 0
-        ? `${exposure.extraMin >= 0 ? '+' : '−'}${Math.abs(exposure.extraMin)} min · −${exposure.reductionPct}% inhaled PM2.5`
-        : 'Fastest active route · exposure not compared';
+  const exposureBadge = exposure ? exposureBadgeText(exposure) : null;
 
   return (
     <div className="best-option card">
@@ -63,32 +60,25 @@ export default function RecommendationCard({
       <p className="best-option__summary">{best.summary}</p>
       <dl className="best-option__stats">
         <div>
-          <dt>Round trip</dt>
+          <dt>Round-trip time</dt>
           <dd>{formatDuration(best.durationMin)}</dd>
         </div>
         <div>
-          <dt>Distance</dt>
+          <dt>Each way</dt>
           <dd>{formatKm(best.distanceKm)}</dd>
         </div>
         <div>
-          <dt>Cost</dt>
+          <dt>Round-trip cost</dt>
           <dd>{isActive ? 'No fare' : formatCurrency(quote?.amount ?? 0)}</dd>
         </div>
         <div>
-          <dt>CO₂</dt>
+          <dt>Round-trip CO₂</dt>
           <dd>{formatKg(best.co2KgRoundTrip)}</dd>
         </div>
       </dl>
-      {recommendation.savedFare == null ? (
-        <p className="best-option__savings">
-          Saves {formatKg(recommendation.savedCo2Kg)} CO₂ vs a solo cab
-        </p>
-      ) : (
-        <p className="best-option__savings">
-          Saves {formatKg(recommendation.savedCo2Kg)} CO₂ and{' '}
-          {formatCurrency(recommendation.savedFare)} vs a solo cab
-        </p>
-      )}
+      <p className="best-option__savings">
+        {savingsText(recommendation.savedCo2Kg, recommendation.savedFare)}.
+      </p>
       {exposureBadge && <p className="best-option__exposure">{exposureBadge}</p>}
       {!isActive && quote && (
         <a className="attribution" href={quote.sourceUrl} target="_blank" rel="noreferrer">

@@ -1,4 +1,5 @@
 import { CITY_FARES } from '../data/fares';
+import { exposureBadgeText } from '../lib/exposure';
 import { formatCurrency, formatDuration, formatKg, formatKm } from '../lib/format';
 import { MODES, MODE_BY_ID } from '../lib/modes';
 import { ROAD_MULTIPLIERS } from '../lib/routing/overpass';
@@ -13,12 +14,7 @@ export default function MathDrawer({ recommendation }: Props) {
   const meta = best ? MODE_BY_ID[best.mode] : null;
   const isActive = best ? best.mode === 'walk' || best.mode === 'cycle' : false;
   const exposure = best?.exposure ?? null;
-  const exposureBadge =
-    exposure == null
-      ? null
-      : exposure.confidence === 'road-type-model' && exposure.reductionPct > 0
-        ? `${exposure.extraMin >= 0 ? '+' : '−'}${Math.abs(exposure.extraMin)} min · −${exposure.reductionPct}% inhaled PM2.5`
-        : 'Fastest active route · exposure not compared';
+  const exposureBadge = exposure ? exposureBadgeText(exposure) : null;
 
   return (
     <details className="fold math-fold">
@@ -30,8 +26,14 @@ export default function MathDrawer({ recommendation }: Props) {
             <p className="math-line">
               Distance {formatKm(best.distanceKm)} each way · round trip{' '}
               {formatDuration(best.durationMin)} ·{' '}
-              {isActive ? 'no fare' : `fare ${formatCurrency(best.fareQuote?.amount ?? 0)}`} · CO₂{' '}
-              {formatKg(best.co2KgRoundTrip)}
+              {isActive
+                ? 'no fare'
+                : `round-trip fare ${formatCurrency(best.fareQuote?.amount ?? 0)}`}{' '}
+              · round-trip CO₂ {formatKg(best.co2KgRoundTrip)}
+            </p>
+            <p className="math-line">
+              Tie-breaks: lower CO₂, lower round-trip fare, shorter round-trip time, preferred
+              vehicle, then mode order.
             </p>
             {exposureBadge && <p className="math-line">{exposureBadge}</p>}
           </section>
@@ -40,14 +42,15 @@ export default function MathDrawer({ recommendation }: Props) {
         <section>
           <h3 className="math-subhead">Pollution-aware active routing</h3>
           <p className="math-line">
-            Dose = PM2.5 × road multiplier × ventilation rate × duration
+            Dose = ventilation rate × duration × mean(PM2.5 × road multiplier at sample points)
           </p>
           <p className="math-line">
             Ventilation rates: walk 0.015 m³/min, cycle 0.035 m³/min.
           </p>
           <p className="math-line">
-            Flat-rate ventilation; no slope adjustment. PM2.5 is the regional Open-Meteo grid
-            value, not a street sensor.
+            Flat-rate ventilation; no slope adjustment. PM2.5 values come from Open-Meteo grid
+            cells along the route. If the grid is unavailable, the app uses one regional
+            Open-Meteo PM2.5 value with road multipliers. Map colors use the same grid AQI.
           </p>
           <table className="math-table">
             <thead>
@@ -69,7 +72,21 @@ export default function MathDrawer({ recommendation }: Props) {
             Detour cap: 1.25 × fastest time. Minimum dose cut: 10%. Other road classes default to
             1.00.
           </p>
-          <p className="math-line">Fastest route only; road-type model unavailable.</p>
+          {isActive && (!exposure || exposure.confidence === 'fastest-only') && (
+            <p className="math-line">
+              Fastest route only; area AQI or road-type comparison unavailable.
+            </p>
+          )}
+          {isActive && exposure?.confidence === 'road-type-model' && (
+            <p className="math-line">
+              Area AQI grid unavailable; road-type model used regional PM2.5.
+            </p>
+          )}
+          {best?.mode === 'cab' && (
+            <p className="math-line">
+              Cab alternatives compare average area AQI; no ventilation dose is shown for cars.
+            </p>
+          )}
         </section>
 
         <section>
@@ -101,15 +118,17 @@ export default function MathDrawer({ recommendation }: Props) {
         <section>
           <h3 className="math-subhead">Data</h3>
           <p className="math-line">
-            Open-Meteo (CC BY 4.0), OSRM/OpenStreetMap (ODbL), Reclaim Transit API, DMRC API,
-            Overpass API.
+            Photon (destination search), Open-Meteo (CC BY 4.0), OpenStreetMap tiles,
+            OSRM/OpenStreetMap (ODbL), Reclaim Transit API, DMRC API, Overpass API.
           </p>
           <p className="math-line">Mode and route choices are deterministic; no AI.</p>
         </section>
 
         <section>
           <h3 className="math-subhead">Emission factors</h3>
-          <p className="math-line">DEFRA 2026 UK proxies for car, bus, metro; walking and cycling zero direct emissions.</p>
+          <p className="math-line">
+            DEFRA 2026 UK proxies for car, bus, metro; walking and cycling zero direct emissions.
+          </p>
           <ul className="math-list">
             {MODES.map((mode) => (
               <li key={mode.id}>

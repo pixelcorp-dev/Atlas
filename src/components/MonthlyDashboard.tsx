@@ -18,8 +18,8 @@ export default function MonthlyDashboard({ summary }: Props) {
     <div className="monthly card">
       <h3 className="monthly__month">{formatMonth(summary.month)}</h3>
       <div className="monthly__tiles">
-        <div className="monthly__tile" aria-label={`Distance saved or travelled: ${formatKm(summary.totalDistanceKm)}`}>
-          <span>Distance</span>
+        <div className="monthly__tile" aria-label={`Round-trip distance: ${formatKm(summary.totalDistanceKm)}`}>
+          <span>Round-trip distance</span>
           <strong>{formatKm(summary.totalDistanceKm)}</strong>
         </div>
         <div className="monthly__tile" aria-label={`CO₂ cut: ${formatKg(summary.co2SavedKg)}`}>
@@ -35,8 +35,8 @@ export default function MonthlyDashboard({ summary }: Props) {
           <strong>{formatCurrency(summary.moneySaved)}</strong>
         </div>
       </div>
-      <p className="monthly__active">{summary.activeDays} active-mode days</p>
-      <p className="hint">Based on the best option saved each day you opened the app.</p>
+      <p className="monthly__active">{summary.activeDays} walking or cycling days</p>
+      <p className="hint">Based on the last best option saved for each day.</p>
       {summary.days.length === 0 ? (
         <p>No trips logged this month yet.</p>
       ) : (
