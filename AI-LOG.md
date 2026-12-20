@@ -6,7 +6,7 @@ This log records the changes made with AI assistance. It is built from the Git h
 
 ## How AI was used
 
-- The AI assistant (Buffy / Freebuff) planned, wrote, and edited code based on short natural-language prompts.
+- The AI assistant planned, wrote, and edited code based on short natural-language prompts.
 - Each feature was requested in plain English. The AI then:
   1. Inspected the codebase.
   2. Proposed a plan.
